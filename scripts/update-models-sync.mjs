@@ -146,18 +146,6 @@ const REFERENCE_MODELS = [
         notes: "Només de pagament; $4/$20 des de l'1/12/2026 (abans $2/$10)"
     },
     {
-        id: "gemini-4-argon",
-        label: "Gemini 4 Argon",
-        priceIn: 4.00,
-        priceOut: 20.00,
-        rpd: 0,
-        contextWindow: 1_000_000,
-        fallback: false,
-        active: true,
-        launchDate: "2026-09-01",
-        notes: "Només de pagament; $4/$20 des de l'1/12/2026 (abans $2/$10)"
-    },
-    {
         id: "gemini-4-neon",
         label: "Gemini 4 Neon",
         priceIn: 3.00,

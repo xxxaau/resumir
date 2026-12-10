@@ -11,9 +11,11 @@
  */
 const EUR_RATE = 0.91; // 2026-Q4
 
-// Pricing/context window verificats el 2026-11-23 contra
-// https://ai.google.dev/gemini-api/docs/pricing i
-// https://ai.google.dev/gemini-api/docs/models. Els RPD del free tier no surten
+// Pricing/context window verificats el 2026-11-23 i revisats (preus i estat) el 2026-12-10 contra
+// https://aistudio.google.com/docs/pricing, /docs/models i /docs/deprecations
+// (abans ai.google.dev/gemini-api/docs/*). Gemma i gemini-3-flash-preview no surten a la
+// pàgina de preus: es mantenen els valors anteriors. gemini-3.1-flash-lite es retira el
+// 7/5/2027 (substitut: 3.5 Flash-Lite). Els RPD del free tier no surten
 // en aquestes pàgines (cal consultar AI Studio per compte); es mantenen valors
 // anteriors o estimacions conservadores quan no hi ha font nova.
 // Els Gemini 2.5 Flash i Pro es retiren l'1/12/2026 i Google redirigeix
@@ -36,10 +38,10 @@ const CURATED_MODELS = [
     // Flash Preview — per sobre de Pro (preu Flash, qualitat propera a Pro)
     { id: "gemini-3-flash-preview",    label: "Gemini 3 Flash",           priceIn: 0.50,   priceOut: 3.00,   rpd: 1000,   contextWindow: 1_048_576, fallback: true  },
 
-    // Gemini 4 — models frontier; Hydrogen té free tier, la resta només de pagament (Carbon i Argon: preu vigent des de l'1/12/2026)
+    // Gemini 4 — models frontier; Hydrogen té free tier, la resta només de pagament (Carbon: preu vigent des de l'1/12/2026).
+    // Argon es retira el 15/12/2026 i Google el redirigeix a Carbon: ja no es suggereix.
     { id: "gemini-4-hydrogen",         label: "Gemini 4 Hydrogen",        priceIn: 1.50,   priceOut: 7.50,   rpd: 500,    contextWindow: 1_000_000, fallback: true  },
     { id: "gemini-4-carbon",           label: "Gemini 4 Carbon",          priceIn: 4.00,   priceOut: 20.00,  rpd: 0,      contextWindow: 1_000_000, fallback: false },
-    { id: "gemini-4-argon",            label: "Gemini 4 Argon",           priceIn: 4.00,   priceOut: 20.00,  rpd: 0,      contextWindow: 1_000_000, fallback: false },
     { id: "gemini-4-neon",             label: "Gemini 4 Neon",            priceIn: 3.00,   priceOut: 15.00,  rpd: 0,      contextWindow: 1_000_000, fallback: false },
 
     // Pro Preview — última generació Pro
