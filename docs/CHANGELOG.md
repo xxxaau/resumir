@@ -18,6 +18,8 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
 ### Canviat
 - **Models disponibles:** Gemini 4 Argon ja no es suggereix: Google el retira el 15/12/2026 i el
   redirigeix a Gemini 4 Carbon, que té el mateix preu.
+- **(dev)** El control de seguretat de `?key=` només accepta la crida concreta de YouTube, no qualsevol
+  `fetch` que la tingui a prop.
 
 ## [2.7.3] - 2026-11-23
 

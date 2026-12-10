@@ -31,13 +31,6 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
 - **Provar amb crides reals els models nous** — **Baixa.** Gemma 4 amb un resum real (qualitat, límit
   gratuït), i `gemini-4-carbon/neon` i `3.8/3.6-flash` (només se n'ha comprovat l'existència a
   la doc). Ajustar `rpd` i `contextWindow` de `shared/models.js` amb els valors reals.
-- **Excepció del control `?key=` massa àmplia** (`scripts/lib/security-checks.mjs`) — **Baixa.**
-  Accepta qualsevol `fetch` de `content.js` amb `youtubei/v1/get_transcript?key=` als 500 caràcters
-  següents; un altre `?key=` dins la finestra passaria. *Enfocament:* ancorar l'excepció a la
-  crida concreta (regex amb la URL completa) i afegir un cas negatiu al test.
-- **Còpia de seguretat amb claus velles** (`options/settings-backup.js`) — **Baixa.** L'exportació
-  (`sync.get(null)`) inclou claus `conceptMap*` ja sense ús i la importació diu «s'han ignorat N
-  valors». *Enfocament:* filtrar les claus que no són a la llista blanca en exportar.
 - **Tests que falten** — **Baixa.** Que la barra (`sidebar/ui.js`) posi «Resumir» primer encara que
   l'ordre desat el posi enmig; i el `padding` dels estats buits (ara el test només comprova
   `min-width`).
