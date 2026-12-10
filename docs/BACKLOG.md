@@ -19,14 +19,6 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
 **Baixa** (< 1 h, un fitxer), **Mitjana** (diversos fitxers o cal provar en un navegador),
 **Alta** (decisió de disseny o risc de regressió). Ordre = prioritat suggerida.
 
-- **Netejar títol i URL de l'historial d'ús antic** (privadesa) — **Mitjana.**
-  Les fins a 1.000 entrades de `usageHistory` fetes abans de la 2.7.3 conserven `title` i `url`
-  (la 2.7.3 només ho evita en entrades noves). *Enfocament:* migració única en actualitzar
-  (`runtime.onInstalled` amb `reason === "update"`, a `background.js`): recórrer `usageHistory`,
-  treure `title`/`url` i desar un senyal `usageHistoryScrubbed: true` perquè no es repeteixi; esborrar
-  també `dailyStats` orfe. Test amb dades antigues. *Acceptació:* cap entrada conserva títol ni URL;
-  les estadístiques de la configuració surten iguals. Després es pot treure la nota de privadesa
-  «des de la 2.7.3».
 - **Anki «Generar més»: no reintentar errors no recuperables** — **Baixa.**
   `sidebar/anki.js` prova tots els models davant de qualsevol error (també 401/400 i `[012]`), a
   diferència del resum, que només reintenta els recuperables. *Enfocament:* reutilitzar el criteri de

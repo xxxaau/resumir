@@ -314,3 +314,61 @@ test("background: menú contextual - títols clars i la pàgina no es duplica am
     assert.ok(!page.contexts.includes("all"), "«all» el feia sortir sobre qualsevol element");
     assert.deepEqual([...page.contexts].sort(), ["frame", "page"]);
 });
+
+// ---------------------------------------------------------------------------
+// Migració de privadesa: l'historial d'ús d'abans de la 2.7.3 conserva title/url
+// ---------------------------------------------------------------------------
+
+const OLD_HISTORY = [
+    { date: "2026-11-01T10:00:00.000Z", model: "m1", inputTokens: 10, outputTokens: 5, type: "summary", latency: 100,
+      title: "Article privat", url: "https://exemple.cat/secret?token=1" },
+    { date: "2026-11-02T10:00:00.000Z", model: "m2", inputTokens: 20, outputTokens: 7, type: "deepdive", latency: 200,
+      title: "Un altre", url: "https://exemple.cat/b" },
+    { date: "2026-11-30T10:00:00.000Z", model: "m1", inputTokens: 1, outputTokens: 1, type: "summary", latency: 50 },
+];
+
+test("background: en actualitzar, treu title/url de l'usageHistory i esborra dailyStats", async () => {
+    resetCalls();
+    await storageMock.set({
+        usageHistory: structuredClone(OLD_HISTORY),
+        stats: { articles: 3, tokens: 44 },
+        dailyStats: { "2026-11-01": { articles: 1 } },
+    });
+    await listeners.onInstalled({ reason: "update" });
+    const s = storageMock._dump();
+    assert.equal(s.usageHistory.length, 3, "no es perd cap entrada");
+    for (const e of s.usageHistory) {
+        assert.ok(!("title" in e) && !("url" in e), "cap entrada conserva títol ni URL");
+    }
+    assert.deepEqual(s.usageHistory[0], {
+        date: "2026-11-01T10:00:00.000Z", model: "m1", inputTokens: 10, outputTokens: 5, type: "summary", latency: 100,
+    }, "la resta de camps (les estadístiques) queden iguals");
+    assert.deepEqual(s.stats, { articles: 3, tokens: 44 });
+    assert.ok(!("dailyStats" in s), "dailyStats orfe esborrat");
+    assert.equal(s.usageHistoryScrubbed, true);
+});
+
+test("background: la migració només s'executa una vegada (senyal usageHistoryScrubbed)", async () => {
+    resetCalls();
+    await storageMock.set({ usageHistoryScrubbed: true, usageHistory: structuredClone(OLD_HISTORY) });
+    await listeners.onInstalled({ reason: "update" });
+    assert.equal(storageMock._dump().usageHistory[0].title, "Article privat",
+        "amb el senyal posat no es torna a recórrer l'historial");
+});
+
+test("background: la migració no s'executa en una instal·lació nova ni trenca els menús si falla", async () => {
+    resetCalls();
+    await storageMock.set({ usageHistory: structuredClone(OLD_HISTORY) });
+    await listeners.onInstalled({ reason: "install" });
+    assert.equal(storageMock._dump().usageHistory[0].title, "Article privat");
+
+    resetCalls();
+    const realGet = storageMock.get;
+    storageMock.get = async () => { throw new Error("storage KO"); };
+    try {
+        await listeners.onInstalled({ reason: "update" });
+    } finally {
+        storageMock.get = realGet;
+    }
+    assert.ok(menusCalls.create.length >= 2, "els menús es creen encara que la migració falli");
+});

@@ -7,6 +7,10 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
 
 ## [Pendent de publicar]
 
+### Arreglat
+- **Privadesa:** en actualitzar, s'eliminen el títol i la URL que l'historial d'ús d'abans de la 2.7.3
+  encara conservava. Les estadístiques de la pestanya «Ús» surten iguals.
+
 ### Canviat
 - **Models disponibles:** Gemini 4 Argon ja no es suggereix: Google el retira el 15/12/2026 i el
   redirigeix a Gemini 4 Carbon, que té el mateix preu.

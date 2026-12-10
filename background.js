@@ -30,7 +30,37 @@ ext.sidebar.setPanelBehavior({ openPanelOnActionClick: true })
 
 // --- Context Menus ---
 
-ext.runtime.onInstalled.addListener(async (_details) => {
+// Migració única de privadesa: abans de la 2.7.3 cada entrada de l'historial d'ús
+// desava el títol i la URL de la pàgina resumida. Ara ja no es desen, però les
+// entrades velles (fins a 1.000) els conservaven. Treu aquests camps, esborra el
+// `dailyStats` orfe i deixa un senyal perquè no es repeteixi. Les estadístiques
+// (tokens, models, dates) queden intactes.
+// Mateix cadenat que saveUsageStats (sidebar/cache.js) per no trepitjar una
+// entrada nova desada alhora.
+const USAGE_STATS_LOCK = "resumir-usage-stats";
+
+async function scrubUsageHistory() {
+  const run = async () => {
+    const data = await ext.storage.local.get(["usageHistory", "usageHistoryScrubbed"]);
+    if (data.usageHistoryScrubbed) return;
+    const history = Array.isArray(data.usageHistory) ? data.usageHistory : [];
+    const clean = history.map((entry) => {
+      if (!entry || typeof entry !== "object") return entry;
+      const rest = { ...entry };
+      delete rest.title;
+      delete rest.url;
+      return rest;
+    });
+    await ext.storage.local.set({ usageHistory: clean, usageHistoryScrubbed: true });
+    await ext.storage.local.remove("dailyStats");
+  };
+  if (typeof navigator !== "undefined" && navigator.locks && typeof navigator.locks.request === "function") {
+    return navigator.locks.request(USAGE_STATS_LOCK, run);
+  }
+  return run();
+}
+
+ext.runtime.onInstalled.addListener(async (details) => {
   // Chromium: open the side panel when the toolbar icon is clicked (native
   // open/close). Persisted across restarts; also re-applied at top-level above.
   ext.sidebar.setPanelBehavior({ openPanelOnActionClick: true })
@@ -58,6 +88,16 @@ ext.runtime.onInstalled.addListener(async (_details) => {
     title: "Resumir aquesta pàgina",
     contexts: ["page", "frame"]
   });
+
+  // Només en actualitzar (en una instal·lació nova no hi ha res a netejar).
+  // Un error aquí no ha de deixar l'extensió sense menús: ja són creats.
+  if (details && details.reason === "update") {
+    try {
+      await scrubUsageHistory();
+    } catch (err) {
+      console.error("[privadesa] no s'ha pogut netejar l'historial d'ús:", err);
+    }
+  }
 });
 
 ext.menus.onClicked.addListener(async (info, tab) => {
