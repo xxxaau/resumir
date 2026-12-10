@@ -7,7 +7,7 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 
 ## Índex
 
-- Backlog de la 2.7.4: HEAD de PDF, `min-width` en elements fixos i revisió d'Opus — Sessió 2026-12-10
+- Backlog de la 2.7.4: 11 errors enxampats per la revisió d'Opus (tests, privadesa, layout, procés) — Sessió 2026-12-10
 - Release v2.7.3: `String.replace` amb `$&`, carpetes dev antigues, amplada de la barra i models — Sessió 2026-11-23
 - Revisió del procés de release (passos, capçalera del CHANGELOG, §8 superada) — Sessió 2026-10-20
 - Lletra responsiva de la barra lateral i captures/animació del web — Sessió 2026-10-15
@@ -30,24 +30,64 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 
 # Backlog de la 2.7.4: HEAD de PDF, `min-width` en elements fixos i revisió d'Opus — Sessió 2026-12-10
 
-- **Un commit no és «fet» fins que passa `npm test` sencer.** Vaig commitejar el HEAD de detecció de PDF
-  després de córrer només els fitxers que carreguen `summary.js`; `sidebar-integration` (13 tests) ho
-  va detectar la revisió. Els tests d'integració compten `fetch` totals: qualsevol petició nova al camí
-  d'inici (HEAD, preload…) ha de distingir-se al harness (`calls.heads` a `sidebar-harness.mjs`).
-- **Una petició de xarxa al camí d'inici del resum ha de ser condicional.** El HEAD només es fa si hi ha
-  càrrega lleugera de pàgina https amb molt poc text, i *després* de la memòria cau i de la selecció.
-  Mesurar sempre «quant espera l'usuari en el cas normal» i «qui rep la petició» (privadesa).
-- **`min-width` en un element `position: fixed` empitjora l'abast.** A 250 px (html `min-width: 300px`),
-  amb `min-width: 300px` al peu l'últim botó acabava a x=294, fora del viewport i inabastable; amb el CSS
-  original, a x=244. Un mesurament que només compara amplades no prova que es pugui fer clic: mesura
-  `getBoundingClientRect().right` dels botons. El peu i la barra d'Anki ja es veuen bé, no es toca.
+Opus va revisar els 8 commits de la sessió i en va trobar 12 punts, 3 d'ells greus, **tots errors
+evitables**. Aquesta llista és la que cal repassar abans de donar un canvi per bo.
+
+## Errors que Opus va enxampar (i com no tornar-hi)
+
+1. **Commit amb `npm test` en vermell (bloquejant).** Vaig commitejar el HEAD de detecció de PDF
+   havent corregut només els fitxers que carreguen `summary.js`; `sidebar-integration` (13 tests)
+   fallava. *Regla:* `npm test` **sencer** i `npm run lint` abans de cada commit, i encadenar-los amb `&&`
+   perquè un test fallit aturi el commit (la cadena que vaig fer no ho comprovava).
+2. **Petició de xarxa al camí d'inici del resum, sense condicions (important).** El HEAD es feia a cada
+   resum, abans de la memòria cau, amb una selecció (que no usa el preload) i fins a 5 s, sense lligar-lo a
+   `signal`. *Regla:* tota petició nova al camí d'inici és condicional, va *després* de la memòria cau i del
+   cas `overrideText`, té un temps límit curt i es comprova `isSuperseded()` en tornar. Mesurar sempre
+   «quant espera l'usuari en el cas normal».
+3. **Privadesa no documentada (important).** El HEAD envia la URL de la pàgina al seu propi servidor i
+   `PRIVACY_POLICY.md` deia que només hi havia GET. *Regla:* tota petició de xarxa nova, per petita que
+   sigui, s'escriu a `PRIVACY_POLICY.md` al mateix commit (i la data «Última actualització» s'actualitza).
+4. **`min-width` en un element `position: fixed` va empitjorar l'abast (important).** Amb viewport de
+   250 px, el peu de 300 px deixava l'últim botó a x=294, inabastable; amb el CSS original, a x=244. El meu
+   mesurament només comparava amplades. *Regla:* en layout, mesura que es pugui **fer clic**
+   (`getBoundingClientRect().right` dels botons ≤ `innerWidth`), no només l'amplada de contenidors. Un test
+   que només llegeix el CSS no prova el comportament: no és prou.
+5. **Canvi de comportament a Anki no explicat al CHANGELOG ni al comentari.** Compartir el criteri de
+   reintent va fer que `[012]`, 504 i errors de xarxa deixessin de reintentar-se; el comentari de
+   `anki.js` quedava fals. *Regla:* quan un canvi altera el comportament d'un camí que ja existia,
+   s'enumeren els casos que canvien (CHANGELOG, comentaris, test) i es decideix cas per cas.
+6. **Dades i versions als docs.** «Des de la 2.7.3 … i en actualitzar s'eliminen» feia creure que la
+   neteja ja era a la 2.7.3, i la data no s'havia tocat. *Regla:* als docs, la versió exacta en què surt
+   el canvi («en actualitzar a la 2.7.4 o posterior»), no la de l'origen del problema.
+7. **Commits poc atòmics.** `AUDIT-TASKS.md` es va esborrar dins del commit d'Argon; una entrada del
+   BACKLOG, dins del de `?key=`. *Regla:* `git add` per camins, mai `git add -A` a mitja feina; el commit
+   que ho anuncia és el que ho fa.
+8. **Migració d'emmagatzematge amb el senyal desat massa d'hora.** El senyal «ja fet» es va desar abans
+   d'esborrar `dailyStats`; si el service worker de Chromium mor entre les dues crides, queda orfe per
+   sempre. *Regla:* el senyal d'«ja fet» és l'últim pas.
+9. **Duplicació sense vigilància.** El nom del lock (`"resumir-usage-stats"`) era a dos fitxers i cap test
+   comprovava que coincidissin. *Regla:* si dos fitxers han de compartir un valor, un test el compara.
+10. **Controls de seguretat amb heurístiques.** `callText` compta parèntesis sense entendre cadenes i es
+    pot esquivar. *Regla:* quan una comprovació és una heurística, el límit s'escriu al comentari.
+11. **Tests fràgils o que passen sense el fix.** Un test de CSS comparava la cadena exacta del
+    `padding`. *Regla:* verificar que cada test de regressió falla sense el fix, i assertar el que importa
+    (propietat/valor), no el text literal.
+
+## Mesures tècniques
+
+- **Harness d'integració:** els tests compten `fetch` totals; una petició nova s'ha de distingir al harness
+  (`calls.heads` a `sidebar-harness.mjs`).
 - **Mesurament en viu sense penjar la màquina:** Chromium de Playwright en headless (`--headless=new`) amb
   `executablePath` explícit si la revisió instal·lada no és la que espera la versió de Playwright; una
-  sola pestanya i tancament al `finally`. Guió a part (fora del repo) i `build_chromium_dev` regenerat.
-- **El criteri de reintent és un sol (`isRecoverableModelError`, `utils.js`):** 404/429/500/502/503/504.
-  `[012]` (resposta buida/bloquejada), 400/401/403 i errors de xarxa sense estat no es reintenten.
-- **Migracions d'emmagatzematge:** el senyal d'«ja fet» es desa el darrer, perquè un tall a mig camí
-  torni a provar-ho en lloc de deixar dades orfes.
+  sola pestanya i tancament al `finally`; guió fora del repo; `build_chromium_dev` regenerat.
+- **Criteri de reintent únic (`isRecoverableModelError`, `utils.js`):** 404/429/500/502/503/504. No es
+  reintenten 400/401/403, `[012]` (resposta buida o bloquejada) ni errors de xarxa sense estat.
+
+## Procés derivat
+
+- **Opus revisa el pla abans d'executar** qualsevol canvi no trivial, i els canvis un cop fets. Vegeu
+  `CLAUDE.md` («Revisió d'Opus abans d'executar»). Tots els errors d'aquesta llista eren visibles en un
+  pla de tres línies.
 
 ---
 

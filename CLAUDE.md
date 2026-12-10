@@ -43,9 +43,23 @@ es duplica aquí per evitar que les dues còpies es desincronitzin.
 - AMO demana el codi font a cada pujada: `npm run release:source` (o el ZIP adjunt
   a la GitHub Release). Les novetats per enganxar-hi: `npm run release:notes`.
 
+## Revisió d'Opus abans d'executar
+
+- **Qualsevol canvi més gran que un typo o una línia** (codi, CSS, manifests, docs de cara al públic,
+  scripts) comença amb un **pla escrit** (què canvia, a quins fitxers, què pot trencar, com es prova)
+  que **revisa Opus** (`Agent` amb `model: "opus"`, només lectura) **abans de tocar res**. Si Opus hi veu
+  un problema, el pla es corregeix i es torna a revisar; no s'executa amb objeccions obertes.
+- El pla ha de dir explícitament: peticions de xarxa noves (i si es documenten a
+  `docs/PRIVACY_POLICY.md`), latència al camí d'inici, tests existents que poden quedar afectats, casos
+  de comportament que canvien en camins ja existents, i com es demostrarà **en viu** (no només amb
+  tests) quan toqui layout.
+- En acabar, Opus revisa també el resultat sobre el diff real (sense passar-li les meves conclusions).
+- Errors que aquesta revisió ha d'evitar: `docs/LEARNINGS.md`, entrada «Backlog de la 2.7.4» (2026-12-10).
+
 ## Abans de donar per fet un canvi
 
-- `npm test` i `npm run lint` han de passar (0 warnings).
+- `npm test` (la suite **sencera**, no un subconjunt) i `npm run lint` han de passar (0 warnings) **abans
+  de cada commit**; encadena'ls amb `&&` perquè un test fallit aturi el commit.
 - Un bug fix porta el seu test de regressió: verifica que **falla sense el
   fix i passa amb el fix** (`git stash` del fitxer font, córrer el test, `git
   stash pop`) abans de donar-lo per bo — no n'hi ha prou que passi amb el fix
