@@ -296,6 +296,17 @@ test("barra d'eines - reaplicar l'ordre no duplica separadors", () => {
     }
 });
 
+test("barra d'eines - «Resumir» és sempre el primer encara que l'ordre desat el posi enmig", () => {
+    const tb = setupGroupedToolbar(["scienceBtn", "conceptMapBtn", "explainSimpleBtn"]);
+    applyExtensionOrder(["deepdive", "anki", "resum", "selectpdf", "obsidian", "markdown", "bionic"]);
+    const hidden = ["scienceBtn", "conceptMapBtn", "explainSimpleBtn"];   // es queden al DOM, amagats
+    const seq = toolbarSequence(tb).filter(x => !hidden.includes(x));
+    assert.equal(seq[0], "summarizeBtn");
+    const generate = seq.slice(0, seq.indexOf("|"));
+    assert.deepEqual(generate, ["summarizeBtn", "deepDiveBtn", "ankiBtn", "selectPdfBtn"],
+        "la resta del grup conserva l'ordre de l'usuari");
+});
+
 test("barra d'eines - tots els botons coneguts pertanyen a un grup (cap queda fora)", () => {
     const grouped = TOOLBAR_GROUPS.flat().sort();
     assert.deepEqual(grouped, ALL_TOOLBAR_BTNS.slice().sort());

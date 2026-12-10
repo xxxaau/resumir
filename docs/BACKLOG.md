@@ -31,9 +31,6 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
 - **Provar amb crides reals els models nous** — **Baixa.** Gemma 4 amb un resum real (qualitat, límit
   gratuït), i `gemini-4-carbon/neon` i `3.8/3.6-flash` (només se n'ha comprovat l'existència a
   la doc). Ajustar `rpd` i `contextWindow` de `shared/models.js` amb els valors reals.
-- **Tests que falten** — **Baixa.** Que la barra (`sidebar/ui.js`) posi «Resumir» primer encara que
-  l'ordre desat el posi enmig; i el `padding` dels estats buits (ara el test només comprova
-  `min-width`).
 - **Mantenir el defecte i els preus de models** — **Baixa, recurrent.** Quan surti un Flash-Lite nou,
   actualitzar `DEFAULT_MODEL_ID`. Revisat el 2026-12-10: Carbon/Neon/Hydrogen i Flash-Lite coincideixen
   amb la pàgina de preus; Argon eliminat (es retira el 15/12/2026). Pendent: verificar els preus de
