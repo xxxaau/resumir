@@ -74,7 +74,7 @@ export async function loadSidebar({
     const { window } = dom;
 
     const onChanged = makeEvent();
-    const calls = { openOptionsPage: 0, tabsCreate: [], clipboard: [], fetches: [] };
+    const calls = { openOptionsPage: 0, tabsCreate: [], clipboard: [], fetches: [], heads: [] };
 
     window.chrome = {
         storage: {
@@ -121,6 +121,18 @@ export async function loadSidebar({
                 headers: { get: (h) => h.toLowerCase() === "content-type" ? "text/event-stream" : null },
                 body: new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(frame)); c.close(); } }),
             };
+        };
+    }
+    // Les peticions HEAD (detecció de PDF sense extensió) no són crides al model ni al fetchHandler:
+    // es registren a part (calls.heads) i responen «pàgina HTML normal».
+    const baseFetch = window.fetch;
+    if (baseFetch) {
+        window.fetch = (url, opts) => {
+            if (opts && opts.method === "HEAD") {
+                calls.heads.push(String(url));
+                return Promise.resolve({ ok: true, status: 200, headers: { get: (h) => h.toLowerCase() === "content-type" ? "text/html" : null } });
+            }
+            return baseFetch(url, opts);
         };
     }
     // Stubs de les llibreries grans

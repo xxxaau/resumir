@@ -1,6 +1,6 @@
 # Política de Privadesa - Resumir
 
-**Última actualització:** 14 d'octubre de 2026
+**Última actualització:** 10 de desembre de 2026
 
 La teva privadesa és important per a nosaltres. Aquesta política explica com l'extensió **Resumir** gestiona les teves dades.
 
@@ -14,7 +14,7 @@ Les següents dades s'emmagatzemen al teu navegador. La clau d'API, la memòria 
 
 - **API Key de Google Gemini**: Necessària per connectar amb el servei d'IA. Aquesta clau es guarda localment i s'envia només en headers HTTP a la crida de l'API.
 - **Memòria cau de Resums**: Títol, URL, text del resum, model i data de generació.
-- **Historial d'ús**: Model, tipus de resum, tokens consumits i durada de cada petició. Des de la versió 2.7.3 no s'hi desa el títol ni la URL, i en actualitzar s'eliminen de les entrades anteriors (pestanya «Ús» de la configuració).
+- **Historial d'ús**: Model, tipus de resum, tokens consumits i durada de cada petició. Des de la versió 2.7.3 no s'hi desa el títol ni la URL, i en actualitzar a la 2.7.4 o posterior s'eliminen de les entrades anteriors (pestanya «Ús» de la configuració).
 - **Preferències** (`storage.sync`): Configuració de model, tema, prompts i extensions actives. La clau d'API no hi és mai.
 
 El text de la pàgina que es processa no es desa externament per l'extensió mateixa, sinó que es transmet a Google Gemini per generar el resum quan l'usuari ho sol·licita.
@@ -31,7 +31,7 @@ Per a generar els resums, l'extensió envia el contingut de text de la pàgina w
 
 ## 3. YouTube i contingut de tercers
 
-Quan resumeixes un fil de Hacker News, l'extensió descarrega (sense galetes ni credencials) l'article enllaçat; quan resumeixes un PDF remot, el descarrega des de la seva URL. Són peticions GET del teu navegador cap a aquest lloc; no s'hi envia cap dada teva.
+Quan resumeixes un fil de Hacker News, l'extensió descarrega (sense galetes ni credencials) l'article enllaçat; quan resumeixes un PDF remot, el descarrega des de la seva URL. Són peticions GET del teu navegador cap a aquest lloc; no s'hi envia cap dada teva. Quan una pàgina web acaba de carregar-se amb molt poc text, l'extensió també fa una petició HEAD (sense galetes ni credencials, només per llegir el tipus de contingut) a la seva pròpia URL per saber si és un PDF sense extensió `.pdf`; no se'n llegeix cap contingut ni s'envia a ningú més.
 
 
 - Quan resums vídeos de **YouTube**, l'extensió executa un petit script en el context de la pàgina (`world: "MAIN"`) per llegir les dades del reproductor ja carregades al navegador i obtenir-ne la transcripció (també l'automàtica).

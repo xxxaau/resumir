@@ -111,6 +111,16 @@ function applyBionicStyles(element, isEnabled, config = {}) {
  * @param {boolean} isSimple - Whether this is a plain-language explanation ("Explica-ho fàcil")
  * @returns {AbortController} The abort controller for cancellation
  */
+// Un PDF sense extensió .pdf només el delata el Content-Type. Per no afegir una petició de xarxa a
+// cada resum, el HEAD només es fa quan la càrrega lleugera ha sortit gairebé buida (el visor de PDF
+// no dóna text), la URL és https i s'arriba a generar (no si hi ha còpia desada ni és una selecció).
+const PDF_PROBE_MAX_CHARS = 1500;
+async function cheapPreloadIsPdf(pageData, url) {
+    if (typeof looksLikePdfByHead !== "function" || typeof url !== "string" || !url.startsWith("https://")) return false;
+    if (String((pageData && pageData.text) || "").length > PDF_PROBE_MAX_CHARS) return false;
+    return looksLikePdfByHead(url, { timeoutMs: 3000 });
+}
+
 /**
  * Adapta el prompt del mapa conceptual a la configuració (profunditat, branques,
  * descripcions). Es basa en tres ancoratges del text del prompt per defecte;
@@ -255,6 +265,7 @@ async function startSummary(ctx, overrideText = null, isDeepDive = false, isScie
         // Check preload BEFORE cache (PDFs locals, etc.)
         const contentPreload = ctx.getContentPreload();
         let hasLocalPdf = false;
+        let cheapPreloadUsed = false;
         if (contentPreload) {
             try {
                 const preloaded = await contentPreload;
@@ -262,21 +273,15 @@ async function startSummary(ctx, overrideText = null, isDeepDive = false, isScie
                     // El preload barat no ha passat pels camins específics: per a
                     // PDF/HN/YouTube seria pitjor que l'extracció completa, així que
                     // es descarta i es fa la normal en començar el resum.
-                    let heavyUrl = (typeof isPdfUrl === "function" && isPdfUrl(currentUrl))
+                    const heavyUrl = (typeof isPdfUrl === "function" && isPdfUrl(currentUrl))
                         || (typeof urlIsOnSite === "function" && (
                             urlIsOnSite(currentUrl, "news.ycombinator.com", "/item")
                             || urlIsOnSite(currentUrl, "youtube.com", "/watch")
                         ));
-                    // PDF sense extensió (p. ex. arxiv.org/pdf/NNNN): només el Content-Type
-                    // ho delata. Mateixa detecció per HEAD que l'extracció completa; si
-                    // falla o no és https, es dona per pàgina normal (looksLikePdfByHead no llança).
-                    if (preloaded.cheap && !heavyUrl && typeof looksLikePdfByHead === "function"
-                        && typeof currentUrl === "string" && currentUrl.startsWith("https://")) {
-                        heavyUrl = await looksLikePdfByHead(currentUrl);
-                    }
                     if (!(preloaded.cheap && heavyUrl)) {
                         pageData = preloaded;
                         if (preloaded.url.startsWith("pdf-local:")) hasLocalPdf = true;
+                        cheapPreloadUsed = !!preloaded.cheap;
                     }
                 }
             } catch (e) {
@@ -395,6 +400,10 @@ async function startSummary(ctx, overrideText = null, isDeepDive = false, isScie
                text: overrideText
             };
         } else if (!pageData) {
+            pageData = await getPageContent();
+        } else if (cheapPreloadUsed && await cheapPreloadIsPdf(pageData, currentUrl)) {
+            // PDF sense extensió (p. ex. arxiv.org/pdf/NNNN): la càrrega lleugera no ha passat
+            // per l'extracció de PDF, així que es descarta i es fa la completa.
             pageData = await getPageContent();
         }
         if (isSuperseded()) return abortController;
