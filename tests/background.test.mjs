@@ -372,3 +372,22 @@ test("background: la migració no s'executa en una instal·lació nova ni trenca
     }
     assert.ok(menusCalls.create.length >= 2, "els menús es creen encara que la migració falli");
 });
+
+test("background: el nom del lock de la migració és el mateix que el de saveUsageStats", () => {
+    const fs = require("node:fs");
+    const bgName = fs.readFileSync(require.resolve("../background.js"), "utf8").match(/USAGE_STATS_LOCK\s*=\s*"([^"]+)"/)?.[1];
+    const cacheName = fs.readFileSync(require.resolve("../sidebar/cache.js"), "utf8").match(/STATS_LOCK_NAME\s*=\s*"([^"]+)"/)?.[1];
+    assert.ok(bgName, "background.js ha de declarar el nom del lock");
+    assert.equal(bgName, cacheName, "si difereixen, la migració i saveUsageStats ja no s'exclouen mútuament");
+});
+
+test("background: la migració esborra dailyStats abans de desar el senyal (un tall no el deixa orfe)", async () => {
+    resetCalls();
+    await storageMock.set({ usageHistory: structuredClone(OLD_HISTORY), dailyStats: { x: 1 } });
+    const order = [];
+    const realSet = storageMock.set, realRemove = storageMock.remove;
+    storageMock.set = async (o) => { order.push("set:" + Object.keys(o).join(",")); return realSet(o); };
+    storageMock.remove = async (k) => { order.push("remove:" + k); return realRemove(k); };
+    try { await listeners.onInstalled({ reason: "update" }); } finally { storageMock.set = realSet; storageMock.remove = realRemove; }
+    assert.ok(order.indexOf("remove:dailyStats") < order.findIndex(x => x.includes("usageHistoryScrubbed")), order.join(" | "));
+});

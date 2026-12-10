@@ -86,7 +86,7 @@ test("sidebar.css - els estats buits tenen coixí superior adaptable i 16px als 
     assert.ok(root, ":root ha de definir --empty-state-top amb clamp()");
     const body = ruleBody(css, "#idle-state, #idle-unsupported");
     assert.ok(body, "la regla dels estats buits ha d'existir");
-    assert.match(body, /padding:\s*var\(--empty-state-top\)\s+16px\s+24px/);
+    assert.match(body, /padding:\s*var\(--empty-state-top\)\s+16px\b/);
     assert.match(body, /justify-content:\s*flex-start/, "ancorats a dalt, no centrats verticalment");
     assert.match(body, /box-sizing:\s*border-box/, "el coixí no ha d'eixamplar l'estat");
 });

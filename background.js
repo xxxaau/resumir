@@ -51,8 +51,10 @@ async function scrubUsageHistory() {
       delete rest.url;
       return rest;
     });
-    await ext.storage.local.set({ usageHistory: clean, usageHistoryScrubbed: true });
+    // El senyal va l'últim: si el service worker mor a mig camí, la propera
+    // actualització torna a intentar-ho en lloc de deixar dailyStats per sempre.
     await ext.storage.local.remove("dailyStats");
+    await ext.storage.local.set({ usageHistory: clean, usageHistoryScrubbed: true });
   };
   if (typeof navigator !== "undefined" && navigator.locks && typeof navigator.locks.request === "function") {
     return navigator.locks.request(USAGE_STATS_LOCK, run);

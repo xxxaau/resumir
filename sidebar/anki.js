@@ -474,8 +474,10 @@ async function generateMoreAnkiCards(ctx, focusText) {
             // forma explícita per part del cridant.
             const abortController = new AbortController();
 
-            // Mateixa cadena de fallback que el resum: si el model preferit
-            // falla (quota, 400 per context…), es prova el següent. El text
+            // Mateixa cadena de fallback que el resum: si el model preferit no està
+            // disponible (404, quota 429, 5xx), es prova el següent; un error que cap
+            // altre model no arreglaria (401/403, resposta buida o bloquejada) para.
+            // (El 400 per context es evita truncant el text per model, més avall.) El text
             // es trunca per model perquè un context window més petit no
             // provoqui un 400 no reintentable.
             const modelsToTry = (typeof buildFallbackList === "function")

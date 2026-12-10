@@ -4,8 +4,10 @@
 
 /**
  * Retorna el text de la crida des de `fetch(` fins al `)` que la tanca, o null
- * si no es tanca dins del text. Compta parèntesis (els de les cadenes
- * desquadrades no s'esperen en aquest codi).
+ * si no es tanca dins del text. Compta parèntesis sense entendre cadenes: un `)`
+ * dins d'una cadena tanca la crida abans d'hora i pot fer passar un segon `?key=`
+ * posterior. Prou per al codi real (revisat a mà i amb el test de la crida de
+ * content.js); no és un analitzador de JS.
  */
 function callText(text) {
     let depth = 0;

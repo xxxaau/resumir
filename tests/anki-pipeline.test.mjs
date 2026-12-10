@@ -540,7 +540,7 @@ for (const status of [400, 401, 403]) {
     });
 }
 
-for (const status of [404, 429, 500, 503]) {
+for (const status of [404, 429, 500, 503, 504]) {
     test(`anki - generateMoreAnkiCards: un ${status} sí que passa al model següent`, async () => {
         const { calls } = await runGenerateMoreWithError(httpError(status));
         assert.deepEqual(calls, ["m-bad", "m-good"]);
