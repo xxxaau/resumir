@@ -19,12 +19,6 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
 **Baixa** (< 1 h, un fitxer), **Mitjana** (diversos fitxers o cal provar en un navegador),
 **Alta** (decisió de disseny o risc de regressió). Ordre = prioritat suggerida.
 
-- **PDF sense extensió `.pdf` en obrir la barra** (p. ex. `arxiv.org/pdf/NNNN`) — **Mitjana.**
-  A `sidebar/summary.js` (~263-270) la càrrega lleugera només descarta el resultat si `isPdfUrl` (només
-  mira l'extensió) diu que és PDF; la detecció per HEAD de l'extracció completa no s'hi aplica.
-  *Enfocament:* primer **reproduir-ho al harness Playwright** (no es va poder provar); si és real,
-  cridar `looksLikePdfByHead` abans d'acceptar la càrrega lleugera d'una URL https. *Acceptació:*
-  test amb una URL sense extensió que respon `application/pdf`.
 - **Provar en viu la barra per sota de 300 px** — **Baixa** (és prova, no codi).
   Comprovar que el peu i la barra d'Anki (`position: fixed; left/right: 0`) queden bé amb
   desplaçament horitzontal. Si no, fixar-los a `min-width: 300px`.

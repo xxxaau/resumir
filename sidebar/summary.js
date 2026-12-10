@@ -262,11 +262,18 @@ async function startSummary(ctx, overrideText = null, isDeepDive = false, isScie
                     // El preload barat no ha passat pels camins específics: per a
                     // PDF/HN/YouTube seria pitjor que l'extracció completa, així que
                     // es descarta i es fa la normal en començar el resum.
-                    const heavyUrl = (typeof isPdfUrl === "function" && isPdfUrl(currentUrl))
+                    let heavyUrl = (typeof isPdfUrl === "function" && isPdfUrl(currentUrl))
                         || (typeof urlIsOnSite === "function" && (
                             urlIsOnSite(currentUrl, "news.ycombinator.com", "/item")
                             || urlIsOnSite(currentUrl, "youtube.com", "/watch")
                         ));
+                    // PDF sense extensió (p. ex. arxiv.org/pdf/NNNN): només el Content-Type
+                    // ho delata. Mateixa detecció per HEAD que l'extracció completa; si
+                    // falla o no és https, es dona per pàgina normal (looksLikePdfByHead no llança).
+                    if (preloaded.cheap && !heavyUrl && typeof looksLikePdfByHead === "function"
+                        && typeof currentUrl === "string" && currentUrl.startsWith("https://")) {
+                        heavyUrl = await looksLikePdfByHead(currentUrl);
+                    }
                     if (!(preloaded.cheap && heavyUrl)) {
                         pageData = preloaded;
                         if (preloaded.url.startsWith("pdf-local:")) hasLocalPdf = true;
