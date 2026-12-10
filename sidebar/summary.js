@@ -560,18 +560,7 @@ async function startSummary(ctx, overrideText = null, isDeepDive = false, isScie
                 // Fallback to message substring for network/timeout errors.
                 const status = typeof e.status === "number" ? e.status : null;
                 const msg = (e.message || "").toLowerCase();
-                const isRetryable = status
-                    ? (status === 404 || status === 429 || status === 500 || status === 502 || status === 503)
-                    : (
-                        e.name === "TimeoutError" ||
-                        msg.includes("quota") ||
-                        msg.includes("exhausted") ||
-                        msg.includes("overloaded") ||
-                        msg.includes("service unavailable") ||
-                        msg.includes("model not found") ||
-                        msg.includes("model unavailable") ||
-                        msg.includes("model is not available")
-                    );
+                const isRetryable = isRecoverableModelError(e);
                 if (isRetryable) {
                     const attempt = modelsToTry.indexOf(tryModel) + 1;
                     console.warn(`[${attempt}/${modelsToTry.length}] Model ${tryModel} unavailable. Trying next...`, e.message);

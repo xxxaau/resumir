@@ -501,3 +501,53 @@ test("anki - generateMoreAnkiCards: si el model preferit falla, prova el següen
     assert.ok(cached.content.includes("NOVA?"), "la caché ha de contenir la targeta nova");
     assert.deepEqual(stats, { input: 50, output: 20, type: "anki", model: "m-good" });
 });
+
+// ---------------------------------------------------------------------------
+// «Generar més»: només es passa al model següent amb errors recuperables
+// ---------------------------------------------------------------------------
+
+async function runGenerateMoreWithError(makeError) {
+    resetStorage();
+    await syncMock.set({ modelName: "m-bad", ankiLang: "ca", ankiPacket: 5 });
+    await localMock.set({ apiKey: "AIza_test_key" });
+    const calls = [];
+    setupGlobals({
+        buildFallbackList: () => ["m-bad", "m-good"],
+        callGeminiStream: async (_k, model, _p, _t, _s, onChunk) => {
+            calls.push(model);
+            if (model === "m-bad") throw makeError();
+            onChunk('[{"q":"NOVA?","a":"R"}]');
+            return { inputTokens: 1, outputTokens: 1, cacheTokens: 0 };
+        },
+    });
+    global.window = {
+        __ankiPageText: "Contingut de prova.",
+        __ankiMeta: { url: "https://example.com/a", title: "A" },
+    };
+    global.setAnkiCards([]);
+    const ctx = { contentDiv: makeEl(), errorDiv: makeEl(), getGlobalConfig: () => ({}) };
+    await global.generateMoreAnkiCards(ctx, "");
+    return { calls, ctx };
+}
+
+const httpError = (status, msg = "error") => () => Object.assign(new Error(msg), { status });
+
+for (const status of [400, 401, 403]) {
+    test(`anki - generateMoreAnkiCards: un ${status} no prova cap altre model`, async () => {
+        const { calls, ctx } = await runGenerateMoreWithError(httpError(status));
+        assert.deepEqual(calls, ["m-bad"], "no s'ha de fer una segona petició");
+        assert.ok(ctx.errorDiv.textContent.startsWith("Error generant més targetes"));
+    });
+}
+
+for (const status of [404, 429, 500, 503]) {
+    test(`anki - generateMoreAnkiCards: un ${status} sí que passa al model següent`, async () => {
+        const { calls } = await runGenerateMoreWithError(httpError(status));
+        assert.deepEqual(calls, ["m-bad", "m-good"]);
+    });
+}
+
+test("anki - generateMoreAnkiCards: un error de resposta buida o bloquejada [012] no es reintenta", async () => {
+    const { calls } = await runGenerateMoreWithError(() => new Error("[012] Resposta buida"));
+    assert.deepEqual(calls, ["m-bad"]);
+});

@@ -24,6 +24,7 @@ const extensionGlobals = {
     estimateTokens: "readonly",
     truncateTextForModel: "readonly",
     firefoxCardColor: "readonly",
+    isRecoverableModelError: "readonly",
     textFragmentUrl: "readonly",
     // shared/models.js
     CURATED_MODELS: "readonly",

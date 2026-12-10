@@ -216,6 +216,30 @@ function truncateTextForModel(text, modelId, onTruncated) {
     return text;
 }
 
+/**
+ * Diu si un error de la crida a Gemini val la pena reintentar-lo amb un altre
+ * model de la cadena de fallback (resum i «Generar més» d'Anki).
+ * Amb estat HTTP: només 404 (model no disponible), 429 (quota) i 500/502/503.
+ * Un 400/401/403 o una resposta buida/bloquejada fallarien igual amb qualsevol
+ * model. Sense estat (xarxa, timeout): només si el missatge indica quota,
+ * sobrecàrrega o model no disponible.
+ * @param {{status?: number, name?: string, message?: string}} e
+ * @returns {boolean}
+ */
+function isRecoverableModelError(e) {
+    const status = e && typeof e.status === "number" ? e.status : null;
+    if (status) return status === 404 || status === 429 || status === 500 || status === 502 || status === 503;
+    const msg = String((e && e.message) || "").toLowerCase();
+    return (e && e.name === "TimeoutError") ||
+        msg.includes("quota") ||
+        msg.includes("exhausted") ||
+        msg.includes("overloaded") ||
+        msg.includes("service unavailable") ||
+        msg.includes("model not found") ||
+        msg.includes("model unavailable") ||
+        msg.includes("model is not available");
+}
+
 // Export for Node.js testing environment if needed, otherwise global in browser
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
@@ -231,6 +255,7 @@ if (typeof module !== 'undefined' && module.exports) {
         truncateTextForModel,
         textFragmentUrl,
         parseThemeColor,
-        firefoxCardColor
+        firefoxCardColor,
+        isRecoverableModelError
     };
 }

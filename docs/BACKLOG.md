@@ -19,11 +19,6 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
 **Baixa** (< 1 h, un fitxer), **Mitjana** (diversos fitxers o cal provar en un navegador),
 **Alta** (decisió de disseny o risc de regressió). Ordre = prioritat suggerida.
 
-- **Anki «Generar més»: no reintentar errors no recuperables** — **Baixa.**
-  `sidebar/anki.js` prova tots els models davant de qualsevol error (també 401/400 i `[012]`), a
-  diferència del resum, que només reintenta els recuperables. *Enfocament:* reutilitzar el criteri de
-  `sidebar/summary.js` (extreure'l a una funció compartida a `utils.js`). *Acceptació:* un 401 o un
-  400 no fa cap segona petició; un 404/429/5xx sí que passa al model següent.
 - **PDF sense extensió `.pdf` en obrir la barra** (p. ex. `arxiv.org/pdf/NNNN`) — **Mitjana.**
   A `sidebar/summary.js` (~263-270) la càrrega lleugera només descarta el resultat si `isPdfUrl` (només
   mira l'extensió) diu que és PDF; la detecció per HEAD de l'extracció completa no s'hi aplica.

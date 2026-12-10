@@ -503,6 +503,9 @@ async function generateMoreAnkiCards(ctx, focusText) {
                     break;
                 } catch (e) {
                     lastError = e;
+                    // Un 400/401/403 o una cancel·lació fallarien igual amb qualsevol
+                    // altre model: no es gasta quota en reintents inútils.
+                    if (!isRecoverableModelError(e)) break;
                 }
             }
             if (lastError) {

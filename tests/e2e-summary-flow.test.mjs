@@ -157,6 +157,8 @@ global.getSummaryCache  = getSummaryCache;
 global.saveSummaryCache = saveSummaryCache;
 global.saveUsageStats   = saveUsageStats;
 global.callGeminiStream = callGeminiStream;
+// Al navegador utils.js es carrega abans de summary.js (sidebar.html).
+global.isRecoverableModelError = require("../sidebar/utils.js").isRecoverableModelError;
 
 // ---------------------------------------------------------------------------
 // Test E2E #1: golden path complet amb stream SSE real
