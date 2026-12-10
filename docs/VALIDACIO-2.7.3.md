@@ -119,5 +119,3 @@ confirmació explícita de l'usuari**.
 
 - **N13:** si comprovar la clau falla per xarxa o 5xx, encara no hi ha el botó
   «Desar igualment» (decisió d'UX pendent).
-- `AUDIT-TASKS.md` és el registre històric de l'auditoria; totes les tasques estan
-  tancades i es pot esborrar o arxivar quan es tanqui la release.

@@ -42,7 +42,7 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
   Comprovar que el peu i la barra d'Anki (`position: fixed; left/right: 0`) queden bé amb
   desplaçament horitzontal. Si no, fixar-los a `min-width: 300px`.
 - **Provar amb crides reals els models nous** — **Baixa.** Gemma 4 amb un resum real (qualitat, límit
-  gratuït), i `gemini-4-carbon/argon/neon` i `3.8/3.6-flash` (només se n'ha comprovat l'existència a
+  gratuït), i `gemini-4-carbon/neon` i `3.8/3.6-flash` (només se n'ha comprovat l'existència a
   la doc). Ajustar `rpd` i `contextWindow` de `shared/models.js` amb els valors reals.
 - **Excepció del control `?key=` massa àmplia** (`scripts/lib/security-checks.mjs`) — **Baixa.**
   Accepta qualsevol `fetch` de `content.js` amb `youtubei/v1/get_transcript?key=` als 500 caràcters
@@ -54,13 +54,12 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
 - **Tests que falten** — **Baixa.** Que la barra (`sidebar/ui.js`) posi «Resumir» primer encara que
   l'ordre desat el posi enmig; i el `padding` dels estats buits (ara el test només comprova
   `min-width`).
-- **`AUDIT-TASKS.md`:** arxivar o esborrar — **Baixa.** És a l'arrel (1.401 línies), no surt a
-  `docs/DOCS-INDEX.md` i acaba dins del ZIP de codi font. *Enfocament:* moure'l a `docs/historic/`
-  (i referenciar-lo a l'índex) o esborrar-lo, ja que totes les tasques estan tancades.
 - **Mantenir el defecte i els preus de models** — **Baixa, recurrent.** Quan surti un Flash-Lite nou,
-  actualitzar `DEFAULT_MODEL_ID`. Verificar els preus després de l'1/12/2026 (Gemini 4 Carbon/Argon) i
-  l'1/1/2027 (Flash 3.8/3.6): ja són al codi els valors anunciats. Els Gemini 2.5 Flash i Pro es
-  tanquen l'1/12/2026.
+  actualitzar `DEFAULT_MODEL_ID`. Revisat el 2026-12-10: Carbon/Neon/Hydrogen i Flash-Lite coincideixen
+  amb la pàgina de preus; Argon eliminat (es retira el 15/12/2026). Pendent: verificar els preus de
+  Flash 3.8/3.6 després de l'1/1/2027 (ja és al codi el valor anunciat) i que `gemini-3.1-flash-lite`
+  es retira el 7/5/2027 (substitut: 3.5 Flash-Lite). Gemma 4 i `gemini-3-flash-preview` no surten a
+  la pàgina de preus: cal comprovar-los a AI Studio.
 
 ---
 
