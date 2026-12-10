@@ -13,8 +13,6 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
 
 - **PDF sense extensió `.pdf`** (p. ex. `arxiv.org/pdf/2401.12345`): en obrir la barra, ja no es
   resumeix el text buit de la càrrega ràpida; es detecta que és un PDF i se n'extreu el text.
-- **Barra molt estreta (menys de 300 px):** el peu i la barra d'Anki ja no queden més estrets que la
-  resta en desplaçar-te en horitzontal. (minor)
 - **Anki «Generar més»:** si Google respon amb un error que cap altre model no arreglaria (clau no
   vàlida, petició rebutjada), ja no es proven tots els models un darrere l'altre i es mostra l'error
   de seguida.

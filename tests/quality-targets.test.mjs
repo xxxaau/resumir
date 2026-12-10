@@ -90,14 +90,3 @@ test("sidebar.css - els estats buits tenen coixí superior adaptable i 16px als 
     assert.match(body, /justify-content:\s*flex-start/, "ancorats a dalt, no centrats verticalment");
     assert.match(body, /box-sizing:\s*border-box/, "el coixí no ha d'eixamplar l'estat");
 });
-
-// Per sota de 300 px la barra desplaça en horitzontal (html { min-width: 300px }), però els
-// elements `position: fixed; left/right: 0` s'ajusten al viewport, no al contingut: el peu i la barra
-// d'Anki quedaven més estrets que la resta. Mesurat en viu a 250 px: contingut 300, peu i barra 250.
-test("sidebar.css - el peu i la barra d'Anki (position: fixed) no baixen de l'amplada mínima de la barra", () => {
-    const css = readFileSync(resolve(ROOT, "sidebar/sidebar.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    const min = px(ruleBody(css, "html"), "min-width");
-    for (const sel of ["#footer-status", ".anki-afina-bar"]) {
-        assert.ok(px(ruleBody(css, sel), "min-width") >= min, `${sel} ha de tenir min-width >= ${min}px`);
-    }
-});
