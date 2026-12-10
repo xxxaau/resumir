@@ -10,12 +10,12 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
 ### Arreglat
 - **Privadesa:** en actualitzar, s'eliminen el títol i la URL que l'historial d'ús d'abans de la 2.7.3
   encara conservava. Les estadístiques de la pestanya «Ús» surten iguals.
-
 - **PDF sense extensió `.pdf`** (p. ex. `arxiv.org/pdf/2401.12345`): en obrir la barra, ja no es
   resumeix el text buit de la càrrega ràpida; es detecta que és un PDF i se n'extreu el text.
 - **Anki «Generar més»:** si Google respon amb un error que cap altre model no arreglaria (clau no
-  vàlida, petició rebutjada), ja no es proven tots els models un darrere l'altre i es mostra l'error
-  de seguida.
+  vàlida, resposta buida o bloquejada), ja no es proven tots els models un darrere l'altre i es mostra
+  l'error de seguida. Només es passa al model següent si el model no està disponible (404), no té quota
+  (429) o falla el servidor (5xx, també 504).
 
 ### Canviat
 - **Models disponibles:** Gemini 4 Argon ja no es suggereix: Google el retira el 15/12/2026 i el

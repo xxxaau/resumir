@@ -7,6 +7,7 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 
 ## Índex
 
+- Backlog de la 2.7.4: HEAD de PDF, `min-width` en elements fixos i revisió d'Opus — Sessió 2026-12-10
 - Release v2.7.3: `String.replace` amb `$&`, carpetes dev antigues, amplada de la barra i models — Sessió 2026-11-23
 - Revisió del procés de release (passos, capçalera del CHANGELOG, §8 superada) — Sessió 2026-10-20
 - Lletra responsiva de la barra lateral i captures/animació del web — Sessió 2026-10-15
@@ -24,6 +25,29 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 - Fix — Sessió 2026-06-10: la "bombolla" dels botons del mapa
 - Aprenentatges — Sessió v2.3.1+ (2026-06-05)
 - Aprenentatges — Sessió v2.2.10 (2026-05-22)
+
+---
+
+# Backlog de la 2.7.4: HEAD de PDF, `min-width` en elements fixos i revisió d'Opus — Sessió 2026-12-10
+
+- **Un commit no és «fet» fins que passa `npm test` sencer.** Vaig commitejar el HEAD de detecció de PDF
+  després de córrer només els fitxers que carreguen `summary.js`; `sidebar-integration` (13 tests) ho
+  va detectar la revisió. Els tests d'integració compten `fetch` totals: qualsevol petició nova al camí
+  d'inici (HEAD, preload…) ha de distingir-se al harness (`calls.heads` a `sidebar-harness.mjs`).
+- **Una petició de xarxa al camí d'inici del resum ha de ser condicional.** El HEAD només es fa si hi ha
+  càrrega lleugera de pàgina https amb molt poc text, i *després* de la memòria cau i de la selecció.
+  Mesurar sempre «quant espera l'usuari en el cas normal» i «qui rep la petició» (privadesa).
+- **`min-width` en un element `position: fixed` empitjora l'abast.** A 250 px (html `min-width: 300px`),
+  amb `min-width: 300px` al peu l'últim botó acabava a x=294, fora del viewport i inabastable; amb el CSS
+  original, a x=244. Un mesurament que només compara amplades no prova que es pugui fer clic: mesura
+  `getBoundingClientRect().right` dels botons. El peu i la barra d'Anki ja es veuen bé, no es toca.
+- **Mesurament en viu sense penjar la màquina:** Chromium de Playwright en headless (`--headless=new`) amb
+  `executablePath` explícit si la revisió instal·lada no és la que espera la versió de Playwright; una
+  sola pestanya i tancament al `finally`. Guió a part (fora del repo) i `build_chromium_dev` regenerat.
+- **El criteri de reintent és un sol (`isRecoverableModelError`, `utils.js`):** 404/429/500/502/503/504.
+  `[012]` (resposta buida/bloquejada), 400/401/403 i errors de xarxa sense estat no es reintenten.
+- **Migracions d'emmagatzematge:** el senyal d'«ja fet» es desa el darrer, perquè un tall a mig camí
+  torni a provar-ho en lloc de deixar dades orfes.
 
 ---
 
