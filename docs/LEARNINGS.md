@@ -44,9 +44,19 @@ evitables**. Aquesta llista és la que cal repassar abans de donar un canvi per 
    `signal`. *Regla:* tota petició nova al camí d'inici és condicional, va *després* de la memòria cau i del
    cas `overrideText`, té un temps límit curt i es comprova `isSuperseded()` en tornar. Mesurar sempre
    «quant espera l'usuari en el cas normal».
+   **Epíleg (2026-12-11): el HEAD sencer era innecessari i s'ha tret.** Es va fer *sense reproduir el
+   problema* del backlog. Reproduït a Chromium (`arxiv.org/pdf/1706.03762`, sense `.pdf`): la càrrega
+   lleugera d'un PDF **llança `[006]`**, `sidebar.js` la converteix en `null` i `startSummary` fa
+   l'extracció completa, que ja detecta el PDF per HEAD a `content.js`. *Regla:* **primer reprodueix,
+   després escriu codi**; un punt de backlog marcat «no es va poder provar» no és un bug confirmat.
+   Firefox i Edge no s'han verificat en viu (a Firefox, el visor pdf.js no admet scripts d'extensió, així
+   que el resultat previsible és el mateix). El test `startSummary - URL de PDF sense .pdf amb preload
+   null…` fixa el camí.
 3. **Privadesa no documentada (important).** El HEAD envia la URL de la pàgina al seu propi servidor i
-   `PRIVACY_POLICY.md` deia que només hi havia GET. *Regla:* tota petició de xarxa nova, per petita que
-   sigui, s'escriu a `PRIVACY_POLICY.md` al mateix commit (i la data «Última actualització» s'actualitza).
+   `PRIVACY_POLICY.md` deia que només hi havia GET. El HEAD de `content.js` (extracció completa d'una
+   pàgina https sense `.pdf`) ja existia i tampoc hi era. *Regla:* tota petició de xarxa nova, per petita
+   que sigui, s'escriu a `PRIVACY_POLICY.md` al mateix commit (i la data «Última actualització»
+   s'actualitza); quan en toques una, busca si n'hi ha d'altres de no documentades.
 4. **`min-width` en un element `position: fixed` va empitjorar l'abast (important).** Amb viewport de
    250 px, el peu de 300 px deixava l'últim botó a x=294, inabastable; amb el CSS original, a x=244. El meu
    mesurament només comparava amplades. *Regla:* en layout, mesura que es pugui **fer clic**
@@ -75,8 +85,8 @@ evitables**. Aquesta llista és la que cal repassar abans de donar un canvi per 
 
 ## Mesures tècniques
 
-- **Harness d'integració:** els tests compten `fetch` totals; una petició nova s'ha de distingir al harness
-  (`calls.heads` a `sidebar-harness.mjs`).
+- **Harness d'integració:** els tests compten `fetch` totals; els HEAD de detecció de PDF de `content.js`
+  es registren a part (`calls.heads` a `sidebar-harness.mjs`) perquè no inflin `calls.fetches`.
 - **Mesurament en viu sense penjar la màquina:** Chromium de Playwright en headless (`--headless=new`) amb
   `executablePath` explícit si la revisió instal·lada no és la que espera la versió de Playwright; una
   sola pestanya i tancament al `finally`; guió fora del repo; `build_chromium_dev` regenerat.
