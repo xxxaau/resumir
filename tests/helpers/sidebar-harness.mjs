@@ -123,8 +123,9 @@ export async function loadSidebar({
             };
         };
     }
-    // Les peticions HEAD (detecció de PDF sense extensió) no són crides al model ni al fetchHandler:
-    // es registren a part (calls.heads) i responen «pàgina HTML normal».
+    // Les peticions HEAD de la detecció de PDF sense extensió (content.js, extracció completa d'una
+    // pàgina https) no són crides al model ni al fetchHandler: es registren a part (calls.heads) i
+    // responen «pàgina HTML normal», perquè no inflin calls.fetches.
     const baseFetch = window.fetch;
     if (baseFetch) {
         window.fetch = (url, opts) => {

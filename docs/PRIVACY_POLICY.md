@@ -31,7 +31,7 @@ Per a generar els resums, l'extensió envia el contingut de text de la pàgina w
 
 ## 3. YouTube i contingut de tercers
 
-Quan resumeixes un fil de Hacker News, l'extensió descarrega (sense galetes ni credencials) l'article enllaçat; quan resumeixes un PDF remot, el descarrega des de la seva URL. Són peticions GET del teu navegador cap a aquest lloc; no s'hi envia cap dada teva. Quan una pàgina web acaba de carregar-se amb molt poc text, l'extensió també fa una petició HEAD (sense galetes ni credencials, només per llegir el tipus de contingut) a la seva pròpia URL per saber si és un PDF sense extensió `.pdf`; no se'n llegeix cap contingut ni s'envia a ningú més.
+Quan resumeixes un fil de Hacker News, l'extensió descarrega (sense galetes ni credencials) l'article enllaçat; quan resumeixes un PDF remot, el descarrega des de la seva URL. Són peticions GET del teu navegador cap a aquest lloc; no s'hi envia cap dada teva. En extreure el text d'una pàgina https sense extensió `.pdf`, l'extensió també fa una petició HEAD (sense galetes ni credencials, només per llegir el tipus de contingut) a la mateixa URL per saber si és un PDF; no se'n llegeix el contingut ni s'envia a ningú més.
 
 
 - Quan resums vídeos de **YouTube**, l'extensió executa un petit script en el context de la pàgina (`world: "MAIN"`) per llegir les dades del reproductor ja carregades al navegador i obtenir-ne la transcripció (també l'automàtica).

@@ -1272,17 +1272,18 @@ test("streaming - un mapa conceptual mostra només «Generant el mapa…», no l
 });
 
 // ---------------------------------------------------------------------------
-// PDF sense extensió (p. ex. arxiv.org/pdf/NNNN): la càrrega lleugera de la barra
-// no s'ha d'acceptar si el servidor diu que és un PDF (HEAD), perquè no ha passat
-// per l'extracció de PDF i el resum sortiria d'un text inútil.
+// PDF sense extensió (p. ex. arxiv.org/pdf/NNNN). Verificat en viu a Chromium (2026-12-11): la càrrega
+// lleugera d'un PDF LLANÇA («[006]»), sidebar.js la converteix en `null` i startSummary fa l'extracció
+// completa, que detecta el PDF per HEAD (sidebar/content.js). Aquest test fixa aquest camí.
 // ---------------------------------------------------------------------------
 
-async function runWithCheapPreload({ url, headIsPdf, preloadText = "TEXT_LLEUGER_BUIT", selection = null, cached = false }) {
+test("startSummary - URL de PDF sense .pdf amb preload null (la càrrega lleugera ha fallat): s'usa l'extracció completa", async () => {
     resetStorage();
     await syncMock.set({ modelName: "gemini-2.0-flash" });
     await localMock.set({ apiKey: "AIza_test_key" });
+    const url = "https://arxiv.org/pdf/1706.03762";
     const captured = [];
-    const headCalls = [];
+    let fullCalls = 0;
     setupGlobals({
         callGeminiStream: async (_k, _m, _p, text, _s, onChunk, onUsage) => {
             captured.push(text);
@@ -1290,44 +1291,18 @@ async function runWithCheapPreload({ url, headIsPdf, preloadText = "TEXT_LLEUGER
             onUsage({ promptTokenCount: 10, candidatesTokenCount: 5 });
             return { inputTokens: 10, outputTokens: 5, cacheTokens: 0 };
         },
-        getPageContent: async () => ({ title: "Article", url, text: "TEXT_COMPLET_DEL_PDF" }),
-        ...(cached ? { getSummaryCache: async () => ({ summary: "Resum desat.", title: "Article", model: "m", stats: { input: 1, output: 1 } }) } : {}),
+        getPageContent: async (opts) => {
+            if (opts && opts.cheap) throw new Error("[006] No s'ha pogut extreure el contingut d'aquesta pàgina.");
+            fullCalls++;
+            return { title: "1706.03762v7.pdf", url, text: "[Pàgina 1]\nTEXT_COMPLET_DEL_PDF" };
+        },
     });
-    global.ext.tabs.query = async () => [{ url, title: "Article" }];
+    global.ext.tabs.query = async () => [{ url, title: "1706.03762v7.pdf" }];
     global.isPdfUrl = (u) => /\.pdf(\?|#|$)/i.test(u);
-    global.looksLikePdfByHead = async (u) => { headCalls.push(u); return headIsPdf; };
-    const ctx = makeCtx({
-        getContentPreload: () => Promise.resolve({ title: "Article", url, text: preloadText, cheap: true }),
-        clearContentPreload: () => {},
-    });
-    await startSummary(ctx, selection, false, false, true);
-    return { captured, headCalls };
-}
-
-test("startSummary - preload lleuger d'una URL https sense .pdf que és un PDF (HEAD) es descarta", async () => {
-    const { captured, headCalls } = await runWithCheapPreload({ url: "https://arxiv.org/pdf/2401.12345", headIsPdf: true });
-    assert.deepEqual(headCalls, ["https://arxiv.org/pdf/2401.12345"]);
-    assert.ok(captured[0].includes("TEXT_COMPLET_DEL_PDF"), "ha de fer l'extracció completa");
-    assert.ok(!captured[0].includes("TEXT_LLEUGER_BUIT"), "no ha d'usar el text lleuger");
-});
-
-test("startSummary - preload lleuger d'una pàgina normal (HEAD diu que no és PDF) es conserva", async () => {
-    const { captured, headCalls } = await runWithCheapPreload({ url: "https://exemple.cat/article", headIsPdf: false });
-    assert.equal(headCalls.length, 1);
-    assert.ok(captured[0].includes("TEXT_LLEUGER_BUIT"));
-});
-
-test("startSummary - preload lleuger d'una URL que no és https no fa cap HEAD", async () => {
-    const { captured, headCalls } = await runWithCheapPreload({ url: "http://exemple.cat/article", headIsPdf: true });
-    assert.deepEqual(headCalls, []);
-    assert.ok(captured[0].includes("TEXT_LLEUGER_BUIT"));
-});
-
-test("startSummary - el HEAD de PDF no es fa si hi ha una còpia desada, si és una selecció ni si el text lleuger ja és llarg", async () => {
-    const cached = await runWithCheapPreload({ url: "https://exemple.cat/a", headIsPdf: true, cached: true });
-    assert.deepEqual(cached.headCalls, [], "amb còpia desada no s'ha de fer cap petició de xarxa");
-    const selection = await runWithCheapPreload({ url: "https://exemple.cat/a", headIsPdf: true, selection: "Text seleccionat" });
-    assert.deepEqual(selection.headCalls, [], "una selecció no fa servir el preload");
-    const long = await runWithCheapPreload({ url: "https://exemple.cat/a", headIsPdf: true, preloadText: "paraula ".repeat(400) });
-    assert.deepEqual(long.headCalls, [], "una pàgina amb molt de text no pot ser un visor de PDF");
+    // El preload de sidebar.js és `getPageContent({cheap:true}).catch(() => null)`
+    const preload = Promise.resolve(global.getPageContent({ cheap: true }).catch(() => null));
+    const ctx = makeCtx({ getContentPreload: () => preload, clearContentPreload: () => {} });
+    await startSummary(ctx, null, false, false, true);
+    assert.equal(fullCalls, 1, "ha de fer l'extracció completa");
+    assert.ok(captured[0].includes("TEXT_COMPLET_DEL_PDF"));
 });
