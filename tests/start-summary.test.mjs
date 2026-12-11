@@ -1274,7 +1274,9 @@ test("streaming - un mapa conceptual mostra només «Generant el mapa…», no l
 // ---------------------------------------------------------------------------
 // PDF sense extensió (p. ex. arxiv.org/pdf/NNNN). Verificat en viu a Chromium (2026-12-11): la càrrega
 // lleugera d'un PDF LLANÇA («[006]»), sidebar.js la converteix en `null` i startSummary fa l'extracció
-// completa, que detecta el PDF per HEAD (sidebar/content.js). Aquest test fixa aquest camí.
+// completa, que detecta el PDF per HEAD (sidebar/content.js). Aquest test fixa només la part de
+// startSummary (preload null → extracció completa); que sidebar.js converteixi l'error en null i que la
+// càrrega lleugera llanci [006] es va comprovar en viu i no està coberta aquí.
 // ---------------------------------------------------------------------------
 
 test("startSummary - URL de PDF sense .pdf amb preload null (la càrrega lleugera ha fallat): s'usa l'extracció completa", async () => {

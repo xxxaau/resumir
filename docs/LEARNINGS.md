@@ -30,7 +30,7 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 
 # Backlog de la 2.7.4: HEAD de PDF, `min-width` en elements fixos i revisió d'Opus — Sessió 2026-12-10
 
-Opus va revisar els 8 commits de la sessió i en va trobar 12 punts, 3 d'ells greus, **tots errors
+Opus va revisar els 8 commits de la sessió i en va trobar 11 punts, 3 d'ells greus, **tots errors
 evitables**. Aquesta llista és la que cal repassar abans de donar un canvi per bo.
 
 ## Errors que Opus va enxampar (i com no tornar-hi)

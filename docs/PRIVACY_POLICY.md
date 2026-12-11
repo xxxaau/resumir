@@ -1,6 +1,6 @@
 # Política de Privadesa - Resumir
 
-**Última actualització:** 10 de desembre de 2026
+**Última actualització:** 11 de desembre de 2026
 
 La teva privadesa és important per a nosaltres. Aquesta política explica com l'extensió **Resumir** gestiona les teves dades.
 
