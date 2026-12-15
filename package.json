@@ -49,6 +49,7 @@
     "models:sync": "node scripts/update-models-sync.mjs",
     "smoke:connectors": "node scripts/connector-smoke.mjs",
     "smoke:e2e": "node scripts/smoke-e2e.mjs",
+    "perf:baseline": "node scripts/perf-baseline.mjs",
     "web:captures": "node scripts/web-captures.mjs",
     "web:hero": "node scripts/web-hero-anim.mjs"
   },

@@ -29,6 +29,7 @@ npm run version:sync    # Sync version across all manifests
 # Quality
 npm test             # Run all unit tests (Node.js built-in test runner)
 npm run smoke:e2e    # Prova de fum en un Chromium real (cal npm run dev:chromium abans; CHROMIUM_PATH opcional)
+npm run perf:baseline # Línia de base de rendiment (build de PRODUCCIÓ, Gemini simulat); -- --dev compara amb el build dev, -- --real usa GEMINI_API_KEY
 npm run lint         # ESLint (0 warnings (`--max-warnings 0`))
 npm run prerelease   # Full automated pre-release audit
 
