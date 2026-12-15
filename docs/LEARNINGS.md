@@ -8,6 +8,7 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 ## Índex
 
 - Auditoria sencera: `audit fix` i pins exactes, timers de Node, locks entre pàgines i CI amb mínim privilegi — Sessió 2026-12-17
+- Línia de base de rendiment: on es perd el temps de debò (obertura, resum, PDF) — Sessió 2026-12-15
 - Backlog de la 2.7.4: 11 errors enxampats per la revisió d'Opus (tests, privadesa, layout, procés) — Sessió 2026-12-10
 - Release v2.7.3: `String.replace` amb `$&`, carpetes dev antigues, amplada de la barra i models — Sessió 2026-11-23
 - Revisió del procés de release (passos, capçalera del CHANGELOG, §8 superada) — Sessió 2026-10-20
@@ -78,6 +79,50 @@ amb pla revisat per Opus abans i diff revisat després. Lliçons:
     del fitxer: funciona igual amb `sidebar/pdf-extract.js` solt i amb `sidebar/sidebar.bundle.js`.
     Els dos avisos que queden són de dins de pdf.js. Firefox BiDi: per avaluar dins de pàgines
     `moz-extension://` cal, a més de `-remote-allow-system-access`, l'entorn `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`.
+
+---
+
+# Línia de base de rendiment — Sessió 2026-12-15
+
+Context: algú va proposar fer la càrrega «10 vegades més ràpida». Abans d'optimitzar res es va
+mesurar amb `npm run perf:baseline` (nou; pla i resultat revisats per Opus). Xifres d'aquesta sessió
+(v2.7.3 + HEAD `1d2e29f`, Chrome 156 headless de Playwright, 10 iteracions, tres execucions
+que coincideixen dins de ±10 %); per a xifres actuals, torna a córrer la comanda.
+
+## Què diuen les xifres
+
+- **Obrir el panell (build de producció): ~93 ms** fins a l'estat en repòs visible (p90 ~105 ms) en
+  un navegador ja escalfat; **~210-230 ms** la primera vegada (perfil nou: `onInstalled` + migracions).
+  El build dev (sense bundle) és ~10-25 ms més lent. El «337 ms» anterior era `build_chromium_dev` a
+  msedge amb un altre harness: no és comparable.
+- **Clic → petició a Gemini, article: ~3 ms** el primer clic (aprofita el preload) i ~21 ms el clic
+  repetit (HEAD + `executeScript` + Readability). Clic → primera paraula: ~15 ms el primer clic i
+  ~26 ms el repetit, amb Gemini simulat (l'SSE arriba d'un cop: no és latència de streaming).
+- **PDF (3 pàgines generades): ~210-230 ms** clic → petició. El fetch del PDF fins a les capçaleres
+  és ~10 ms; de l'inici del fetch a la petició a Gemini hi ha ~210-220 ms (cos + `arrayBuffer` +
+  pdf.js). Que gairebé tot sigui pdf.js (worker + parse) és una **inferència**, no s'ha mesurat per
+  separat. És l'únic cost propi apreciable del camí de resum.
+- `vendor/pdf.min.js` (368 KB) es carrega a cada obertura. El temps total de script de la pàgina en
+  calent és ~6 ms i en la primera execució ~70-80 ms (CDP `ScriptDuration`, tota la pàgina, no només
+  pdf.js). Que la diferència vingui de la cache de codi de V8 és una hipòtesi.
+
+## Lliçons
+
+- **El temps propi de l'extensió és ~0,1 s d'una experiència de segons**: el que domina és Gemini.
+  Una millora «×10» de la càrrega no existeix; el marge real és el PDF (pdf.js) i la primera obertura.
+- **A Chrome 156, Resource Timing surt buit per als scripts `chrome-extension://`** de `sidebar.html`:
+  per saber-ne el pes, el harness llegeix els `<script>` del build i en mira la mida al disc.
+- **Mesurar sobre el build de producció**: el dev no bundleja (`dev-chromium.mjs`) i dona xifres pitjors.
+- **El primer clic i el repetit són camins diferents** (preload lleuger de `sidebar.js` vs extracció
+  completa amb HEAD): barrejar-los en una sola mitjana amaga tots dos.
+- **La cache de resums falseja la mesura en silenci**: el camí de cache també mostra `#provenance`.
+  El harness esborra la clau i l'índex abans de cada clic i compta les peticions a Gemini.
+- **A Windows, el `tar` del PATH de Git Bash és GNU tar 1.35** (`/usr/bin/tar`, abans que
+  `System32\tar.exe`) i no llegeix ZIP: el harness crida el bsdtar de `System32` explícitament.
+- **Esborrar el perfil temporal a Windows pot fallar just després de tancar Chrome** (fitxers retinguts):
+  `rmSync` amb `maxRetries` i avís amb la ruta si no se'n surt — amb `--real` el perfil conté la clau.
+- **Amb clics repetits, «#content conté el text» no vol dir «ha arribat la primera paraula»**: hi ha
+  el resum anterior fins que la generació comença. El senyal es condiciona a haver vist `stop-btn`.
 
 ---
 
