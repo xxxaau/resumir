@@ -46,6 +46,11 @@ secrets, accions per SHA, docs de xarxa, 5 fixes de codi i pdf.js 6.5 (vegeu CHA
   més estreta — **Baixa.** Provar abans a Firefox que no canvia quins subtítols s'obtenen.
 - **Codi mort de `pendingCacheLoad`** (`background.js`, `sidebar.js` i els seus tests) — **Baixa.**
   Res no l'escriu; treure'l o fer que Configuració obri la barra directament.
+- **Visor PDF: zoom o redimensionat ràpid** — **Baixa.** `renderPage` (`pdf-viewer.js`) no té cap
+  comptador de generació: dos renders solapats (doble clic al zoom, ràfega de `resize`) poden deixar
+  dues capes de text (la selecció copia el text dues vegades) i pdf.js avisa «same canvas during
+  multiple render()». Ja passava amb la 3.11. Comptador comprovat després de cada `await`, cancel·lar
+  el `RenderTask` anterior i *debounce* del `resize`.
 - **Temps d'espera del PDF combinat amb «Aturar»** — **Baixa.** `getPageContent()` no rep el `signal`
   de l'usuari (`summary.js`); passar-l'hi amb `AbortSignal.any` sense que surti com a error de PDF.
 
@@ -160,7 +165,7 @@ Pendent, per prioritat:
 - **Prova de fum de Firefox real** (`scripts/smoke-firefox.mjs`): converteix en script el mètode de BiDi de `LEARNINGS.md` (sidebar, cites, YouTube/HN amb Gemini simulat).
 - **Nota de `MARKETS-COPY.md` §5 generada** de la secció `## [X.Y.Z]` del CHANGELOG (la GitHub Release i `npm run release:notes` ja ho fan).
 - **Pujada a AMO automatitzada** (`web-ext sign --channel=listed` amb secrets JWT): AMO exigeix el codi font a cada pujada (`npm run release:source`); verificar si l'API permet adjuntar-lo i les notes per al revisor.
-- **Seguretat de la cadena:** `npm audit` també de devDeps (esbuild genera el codi publicat); Node 20 a la matriu de CI (`engines` diu >=20).
+- **Seguretat de la cadena:** `npm audit` també de devDeps (esbuild genera el codi publicat); provar a CI també la versió mínima de Node (`engines` diu >=22.13, per pdf.js 6).
 - **Build determinista comprovat:** construir dues vegades a CI i comparar SHA-256 (BUILD.md diu «byte-identical»).
 - **Captures de botiga automàtiques** a partir del smoke e2e (les 5 de `MARKETS-COPY.md` §6, 1280×800).
 
