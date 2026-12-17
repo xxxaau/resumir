@@ -117,10 +117,10 @@ async function saveSummaryCache(url, title, summary, modelName, inputTokens, out
             // unes altres no s'ha de reutilitzar com si fos la d'ara.
             if (style) cacheEntry.style = style;
 
-            const cacheIndex = await getSummaryCacheIndex();
-            if (!cacheIndex.includes(cacheKey)) {
-                cacheIndex.push(cacheKey);
-            }
+            // L'índex va per ordre de desat (el més antic primer, que és el que s'esborra en
+            // passar del límit): un resum que es torna a desar passa al final.
+            const cacheIndex = (await getSummaryCacheIndex()).filter(k => k !== cacheKey);
+            cacheIndex.push(cacheKey);
 
             const MAX_CACHE_ENTRIES = 500;
             if (cacheIndex.length > MAX_CACHE_ENTRIES) {

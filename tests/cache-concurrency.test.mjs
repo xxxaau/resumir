@@ -52,3 +52,24 @@ test("cache: un desat i un esborrat simultanis deixen l'índex coherent", async 
     assert.ok(index.includes(getCacheKey("https://new.com", "summary")));
     assert.ok(!index.includes(getCacheKey("https://old.com", "summary")));
 });
+
+test("cache: tornar a desar un resum el passa al final de l'índex (no s'esborra el primer)", async () => {
+    inner._clear();
+    await saveSummaryCache("https://a.com", "T", "R", "m", 1, 1);
+    await saveSummaryCache("https://b.com", "T", "R", "m", 1, 1);
+    await saveSummaryCache("https://a.com", "T", "R2", "m", 1, 1);
+    const index = inner._dump()["summary_cache_index"];
+    assert.deepEqual(index, [getCacheKey("https://b.com", "summary"), getCacheKey("https://a.com", "summary")]);
+});
+
+test("cache: en arribar al límit, el resum regenerat sobreviu i s'esborra el més antic", async () => {
+    inner._clear();
+    const keys = Array.from({ length: 500 }, (_, i) => getCacheKey(`https://s${i}.com`, "summary"));
+    await inner.set({ summary_cache_index: [...keys] });
+    await saveSummaryCache("https://s0.com", "T", "R", "m", 1, 1);   // regenera el més antic
+    await saveSummaryCache("https://nou.com", "T", "R", "m", 1, 1);  // la 501a: n'ha de sortir una
+    const index = inner._dump()["summary_cache_index"];
+    assert.equal(index.length, 500);
+    assert.ok(index.includes(keys[0]), "el resum acabat de regenerar no s'ha d'esborrar");
+    assert.ok(!index.includes(keys[1]), "s'ha d'esborrar el més antic de debò");
+});

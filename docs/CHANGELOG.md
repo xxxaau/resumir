@@ -10,6 +10,7 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
 ### Arreglat
 - **Historial amb dues finestres:** si dues barres laterals acaben un resum alhora, ja no se'n perd
   cap de l'Historial.
+- **Historial ple (500 resums):** un resum que acabes de regenerar ja no és el primer que s'esborra. (minor)
 - **Privadesa:** en actualitzar, s'eliminen el títol i la URL que l'historial d'ús d'abans de la 2.7.3
   encara conservava. Les estadístiques de la pestanya «Ús» surten iguals.
 - **Anki «Generar més»:** si Google respon amb un error que cap altre model no arreglaria (clau no
