@@ -1,0 +1,35 @@
+# Actualitzacions automàtiques de dependències (totes són de dev: res de npm no
+# s'empaqueta a l'extensió). Mensual i agrupat per no omplir el repo de PRs.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    groups:
+      dev-minor-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      # package.json `allowScripts` fixa esbuild a la versió exacta: qualsevol
+      # salt s'ha de fer a mà (actualitzant també allowScripts i comprovant que
+      # els ZIPs surten iguals).
+      - dependency-name: "esbuild"
+
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 2
+    groups:
+      web-minor-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ["*"]
