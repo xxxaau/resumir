@@ -24,6 +24,39 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
   `gemini-4-carbon/neon` i `3.8/3.6-flash`, i ajustar `rpd` i `contextWindow` de `shared/models.js`
   amb els valors reals.
 
+
+## Pendents de l'auditoria del 2026-12-17
+
+Origen: auditoria sencera (seguretat, docs, build/CI). Ja fet: dependències, Dependabot,
+`release.yml` amb build/publish separats, accions per SHA, docs de xarxa i 5 fixes de codi
+(vegeu CHANGELOG). Queda:
+
+- **Protegir la publicació a GitHub** — **Baixa** (configuració del repo, no codi). Revisor obligatori
+  a l'environment `release` (si s'hi posa política de desplegament, cal una regla de tag `v*`, no
+  «protected branches»), regla de tags `v*`, i activar l'escaneig de secrets + push protection i les
+  alertes/PRs de seguretat de Dependabot. Cal la confirmació de l'usuari.
+- **Actualitzar pdf.js** (3.11.174, de 2023) — **Alta.** El CVE-2024-4367 ja està neutralitzat
+  (`isEvalSupported: false`, pedaç AMO, CSP), però falten tres anys de correccions en llegir PDF de webs
+  no fiables. Cal refer `patch-vendor-amo.mjs`, els hashes de `verify-vendor.mjs` i `VENDORS.md`, i
+  provar el visor i l'extracció en tots dos navegadors.
+- **Storage ple** — **Mitjana.** Sense `unlimitedStorage`, Chromium limita `storage.local` a ~10 MB;
+  500 resums (mapes, Anki…) s'hi poden acostar. Opcions: pressupost en bytes amb `getBytesInUse` o el
+  permís (toca privadesa/AMO). Avisar l'usuari quan un desat falla per quota.
+- **Enllaços del resum amb destí visible** — **Mitjana** (decisió de disseny). Un text de la pàgina pot
+  fer que Gemini escrigui `[text innocent](https://lloc-maliciós)`; mostrar el domini al costat o
+  enllaçar només URLs que surten al text original.
+- **Mapa a pantalla completa al món aïllat** — **Mitjana.** `conceptmap.js` l'injecta amb
+  `world: "MAIN"`, on la pàgina pot alterar els prototips; només toca el DOM, n'hi hauria prou amb
+  l'aïllat. Provar-ho en viu a tots dos navegadors.
+- **Firefox: `permissions.request` després de dos `await`** (`content.js` `executeScriptSafe`) — **Baixa.**
+  Pot perdre el gest d'usuari si l'usuari ha retirat l'accés al lloc. Provar en viu amb l'accés retirat.
+- **Subtítols de YouTube des del panell amb `credentials: "omit"`** (`content.js`) i allowlist de hosts
+  més estreta — **Baixa.** Provar abans a Firefox que no canvia quins subtítols s'obtenen.
+- **Codi mort de `pendingCacheLoad`** (`background.js`, `sidebar.js` i els seus tests) — **Baixa.**
+  Res no l'escriu; treure'l o fer que Configuració obri la barra directament.
+- **Temps d'espera del PDF combinat amb «Aturar»** — **Baixa.** `getPageContent()` no rep el `signal`
+  de l'usuari (`summary.js`); passar-l'hi amb `AbortSignal.any` sense que surti com a error de PDF.
+
 ---
 
 ## Interfície d'usuari multidioma (i18n)
