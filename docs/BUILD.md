@@ -4,7 +4,7 @@ This document describes how to build **Resumir** from source. Required by AMO (a
 
 ## Requirements
 
-- **Node.js** 20 or higher
+- **Node.js** 22.13 or higher (pdf.js 6 needs it for the tests)
 - **npm** 9 or higher
 
 > Since **v2.3.0**, the build and release pipeline use **pure Node.js**
