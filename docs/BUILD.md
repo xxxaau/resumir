@@ -97,7 +97,7 @@ npm run prerelease  # Full pre-release audit
 
 ## Release workflow
 
-Releases follow `docs/RELEASE-PROCESS.md`: CHANGELOG → `npm run prod` → prepare commit → `npm version` → `npm run build` → `npm run prerelease` → push commit + tag (the tag triggers `release.yml`, which checks that the tag matches the version, builds, lints the real Firefox package and publishes the GitHub Release).
+Releases follow `docs/RELEASE-PROCESS.md`: CHANGELOG → `npm run prod` → prepare commit → `npm version` → `npm run build` → `npm run prerelease` → push commit + tag (the tag triggers `release.yml`: a read-only `build` job checks that the tagged commit is on `main` and the tag matches the version, lints, builds, lints the real Firefox package and uploads the files; a separate `publish` job, the only one with write access, in the `release` environment, creates the GitHub Release). Running `release.yml` by hand (`workflow_dispatch`) is a dry run: it does the whole build and skips `publish`.
 
 ### Commands
 

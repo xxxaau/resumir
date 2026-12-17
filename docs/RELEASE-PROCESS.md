@@ -173,6 +173,13 @@ git push origin vX.Y.Z   # el tag dispara release.yml (build + Release amb ZIPs)
 # https://github.com/xxxaau/resumir/releases
 ```
 
+> ℹ️ `release.yml` té dos jobs: `build` (només lectura: comprova que el commit és a `main`, lint,
+> build, prerelease, vendors, `web-ext lint`, codi font, notes) i `publish` (l'únic amb permís
+> d'escriptura, a l'environment `release`), que crea la Release. Per això cal pujar `main` **abans**
+> del tag. Si l'environment demana aprovació i triga més de 7 dies, els fitxers del build caduquen:
+> torna a córrer tots els jobs, no només `publish`. Per assajar-lo sense publicar:
+> `gh workflow run release.yml --ref main` (fa el build i se salta `publish`).
+
 > ℹ️ El tag ha de coincidir amb la versió de `package.json`: `release.yml` falla si no (és el
 > que va passar a la v2.5.0). El mode DEV viu a `build_*_dev/` (ignorades per git), així que
 > els fitxers versionats són sempre PROD: no cal cap stash ni hi ha cap hook que bloquegi el push.
