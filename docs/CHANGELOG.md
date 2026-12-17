@@ -15,8 +15,7 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
   arrenca igualment (abans no passava res).
 - **PDF remot d'un servidor que no respon:** al cap de 2 minuts surt l'error `[PDF-018]` en lloc de
   quedar-se carregant per sempre. Un PDF que es baixa molt a poc a poc i triga més de 2 minuts ara també
-  dona aquest error. Si en reintentar el servidor declara més de 100 MB, ja no es baixa sencer abans
-  d'avisar.
+  dona aquest error.
 - **Privadesa:** en actualitzar, s'eliminen el títol i la URL que l'historial d'ús d'abans de la 2.7.3
   encara conservava. Les estadístiques de la pestanya «Ús» surten iguals.
 - **Anki «Generar més»:** si Google respon amb un error que cap altre model no arreglaria (clau no

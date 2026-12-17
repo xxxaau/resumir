@@ -23,7 +23,7 @@ const PDF_ERROR_MESSAGES = {
     TOO_BIG_FILE: "[PDF-017] El PDF és massa gran: el límit són 100 MB.",
     TIMEOUT: "[PDF-014] S'ha esgotat el temps en extreure el PDF. Prova amb un fitxer més petit.",
     FETCH_FAILED: "[PDF-015] No s'ha pogut descarregar el PDF.",
-    FETCH_TIMEOUT: "[PDF-018] El servidor del PDF no respon (s'ha esgotat el temps de descàrrega).",
+    FETCH_TIMEOUT: "[PDF-018] La descàrrega del PDF ha trigat més de 2 minuts (el servidor no respon o va massa lent).",
     NON_HTTPS: "[PDF-016] PDFs locals i HTTP no es poden descarregar directament. Usa el botó 'Triar un PDF de l'ordinador' de la barra lateral.",
 };
 
@@ -241,8 +241,13 @@ async function getPageContent(options = {}) {
             // Si falla per CORS, demanem <all_urls> i reintentem.
             console.debug("[PDF] Fetch directe...");
             let buffer;
+            // Es guarden els senyals: si un navegador rebutgés amb AbortError en lloc de
+            // TimeoutError, `aborted` segueix dient que s'ha esgotat el temps.
+            const timeout1 = AbortSignal.timeout(PDF_FETCH_TIMEOUT_MS);
+            let timeout2 = null;
+            const timedOut = (err, sig) => err?.name === "TimeoutError" || (sig?.aborted === true);
             try {
-                const resp = await fetch(tabUrl, { credentials: "omit", signal: AbortSignal.timeout(PDF_FETCH_TIMEOUT_MS) });
+                const resp = await fetch(tabUrl, { credentials: "omit", signal: timeout1 });
                 if (!resp.ok) {
                     throw Object.assign(
                         new Error(`HTTP ${resp.status} descarregant el PDF`),
@@ -266,7 +271,7 @@ async function getPageContent(options = {}) {
             } catch (fetchErr) {
                 if (fetchErr?.code === "TOO_BIG_FILE") throw fetchErr;
                 // Temps esgotat: reintentar seria una segona espera igual de llarga.
-                if (fetchErr?.name === "TimeoutError") {
+                if (timedOut(fetchErr, timeout1)) {
                     throw Object.assign(new Error("Temps esgotat descarregant el PDF"), { code: "FETCH_TIMEOUT" });
                 }
                 // Intent 2: demanar permís d'amplitud total (<all_urls>) i
@@ -283,7 +288,8 @@ async function getPageContent(options = {}) {
                         });
                         if (granted) {
                             console.debug("[PDF] Permís <all_urls> concedit, reintentant fetch...");
-                            const resp2 = await fetch(tabUrl, { credentials: "omit", signal: AbortSignal.timeout(PDF_FETCH_TIMEOUT_MS) });
+                            timeout2 = AbortSignal.timeout(PDF_FETCH_TIMEOUT_MS);
+                            const resp2 = await fetch(tabUrl, { credentials: "omit", signal: timeout2 });
                             const declared2 = Number(resp2.headers?.get?.("content-length"));
                             if (resp2.ok && Number.isFinite(declared2) && declared2 > MAX_PDF_DOWNLOAD_BYTES) {
                                 throw Object.assign(
@@ -300,7 +306,7 @@ async function getPageContent(options = {}) {
                         }
                     } catch (permErr) {
                         if (permErr?.code === "TOO_BIG_FILE") throw permErr;
-                        if (permErr?.name === "TimeoutError") {
+                        if (timedOut(permErr, timeout2)) {
                             throw Object.assign(new Error("Temps esgotat descarregant el PDF"), { code: "FETCH_TIMEOUT" });
                         }
                         console.debug("[PDF] No es pot demanar permís (sense gest):", permErr?.message);
