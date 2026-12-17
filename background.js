@@ -118,7 +118,7 @@ ext.menus.onClicked.addListener(async (info, tab) => {
 
       // 2. Store text for sidebar to pick up if it opens
       const data = { type: 'selection', content: text, windowId: tab.windowId, ts: Date.now() };
-      await ext.storage.local.set({ pendingSummary: data });
+      await storePendingSummary(data);
 
       await openPromise;
 
@@ -138,10 +138,20 @@ ext.menus.onClicked.addListener(async (info, tab) => {
   }
 });
 
+// Desa el trigger perquè la sidebar el reculli si s'obre més tard. Si falla (p. ex. storage.local
+// ple), el missatge directe s'ha d'enviar igualment: amb la barra ja oberta el resum funciona.
+async function storePendingSummary(data) {
+  try {
+    await ext.storage.local.set({ pendingSummary: data });
+  } catch (err) {
+    console.error("[trigger] no s'ha pogut desar pendingSummary:", err);
+  }
+}
+
 // Demana a la sidebar (oberta o per obrir) que resumeixi la pàgina d'una pestanya.
 async function requestPageSummary(tab) {
   const data = { type: 'page', url: tab.url, windowId: tab.windowId, ts: Date.now() };
-  await ext.storage.local.set({ pendingSummary: data });
+  await storePendingSummary(data);
   try {
       await ext.runtime.sendMessage({
           action: "trigger_summary",

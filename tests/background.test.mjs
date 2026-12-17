@@ -391,3 +391,36 @@ test("background: la migració esborra dailyStats abans de desar el senyal (un t
     try { await listeners.onInstalled({ reason: "update" }); } finally { storageMock.set = realSet; storageMock.remove = realRemove; }
     assert.ok(order.indexOf("remove:dailyStats") < order.findIndex(x => x.includes("usageHistoryScrubbed")), order.join(" | "));
 });
+
+// ---------------------------------------------------------------------------
+// Regressió: amb storage.local ple, set() llança. Abans el handler petava
+// abans del sendMessage i el resum no arrencava ni amb la barra ja oberta.
+// ---------------------------------------------------------------------------
+
+async function withFullStorage(fn) {
+    const origSet = storageMock.set;
+    storageMock.set = async () => { throw new Error("QUOTA_BYTES quota exceeded"); };
+    const origError = console.error;
+    console.error = () => {};
+    try { await fn(); } finally { storageMock.set = origSet; console.error = origError; }
+}
+
+test("background: amb l'emmagatzematge ple, el menú de selecció envia igualment el missatge", async () => {
+    resetCalls();
+    await withFullStorage(() => listeners.menusClicked(
+        { menuItemId: "summarize-selection", selectionText: "Text" },
+        { windowId: 1, url: "https://example.com" }
+    ));
+    assert.equal(messageSent.length, 1);
+    assert.equal(messageSent[0].action, "trigger_summary");
+    assert.equal(messageSent[0].data.content, "Text");
+});
+
+test("background: amb l'emmagatzematge ple, el menú de pàgina i la drecera envien el missatge", async () => {
+    resetCalls();
+    await withFullStorage(async () => {
+        await listeners.menusClicked({ menuItemId: "summarize-page" }, { windowId: 1, url: "https://example.com/a" });
+        await listeners.command("summarize-page", { windowId: 1, url: "https://example.com/b" });
+    });
+    assert.deepEqual(messageSent.map(m => m.data.url), ["https://example.com/a", "https://example.com/b"]);
+});
