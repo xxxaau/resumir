@@ -23,8 +23,12 @@ const root = resolve(__dirname, "..");
 // node scripts/patch-vendor-amo.mjs. Consulta VENDORS.md per a versions i fonts.
 const EXPECTED = {
     "Readability.js": "ea5ea61230d96011b5902414973e50511aa93edfc5ec982464c656f9e7326e7e",
-    "vendor/pdf.min.js":        "e7104cd3620b7ac7189743605cfaa8ac8a3cb32035bf303bdee3d91379524001",
-    "vendor/pdf.worker.min.js": "588195df59e44ad75b7bf895afe2c60b419d1d193053094821cc4c6239562581",
+    // pdf.js 6.5.438 (pdfjs-dist, build legacy), pedaçats per patch-vendor-amo.mjs
+    "vendor/pdf.min.mjs":        "465465519d130a06e48209afa49fbc968ef0789c77cdc7fefc3a25ee66fd5431",
+    "vendor/pdf.worker.min.mjs": "92203ef30e5aa5f3a2057b976703e27880f65fb1b24d7076c98045d4989d09a0",
+    // Decodificadors JS d'imatges JBIG2/CCITT i JPX (pdfjs-dist/wasm), sense pedaç
+    "vendor/wasm/jbig2_nowasm_fallback.js":   "70150223396487e1ccfef7eac61fc780074ad7fcc9e843b702a8a3bc23107494",
+    "vendor/wasm/openjpeg_nowasm_fallback.js": "2855f1590e7fd7abbbf204cd13a5c09d30c92fe2c9313fb72b64aa763fe8b4f3",
 };
 
 let allOk = true;

@@ -201,7 +201,7 @@ async function getPageContent(options = {}) {
     let text = "";
 
     // PDF SPECIAL LOGIC
-    // Detecta PDFs HTTPS i extreu text amb pdf.js (vendor/pdf.min.js).
+    // Detecta PDFs HTTPS i extreu text amb pdf.js (vendor/pdf.min.mjs, carregat sota demanda).
     //
     // Arquitectura del fetch:
     //  - Primer intent: fetch directe des del sidebar (moz-extension://).

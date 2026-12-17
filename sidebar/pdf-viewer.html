@@ -17,12 +17,16 @@
       #canvas-container { flex: 1; display: flex; overflow: auto; padding: 16px; position: relative; }
       #page-wrapper { position: relative; display: inline-block; margin: auto; flex-shrink: 0; box-shadow: 0 2px 20px rgba(0,0,0,0.5); background: #fff; }
       #canvas-container canvas { display: block; }
-      /* Capa de text de pdf.js (v3.11): spans transparents posicionats sobre el canvas
-         perquè el text sigui seleccionable i copiable. */
-      .textLayer { position: absolute; inset: 0; overflow: hidden; opacity: 1; line-height: 1; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; }
-      .textLayer span, .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+      /* Capa de text de pdf.js 6 (regles de web/pdf_viewer.css): spans transparents
+         posicionats sobre el canvas perquè el text sigui seleccionable i copiable.
+         --scale-factor i --user-unit els posa pdf-viewer.js a cada render. */
+      #page-wrapper { --user-unit: 1; --total-scale-factor: calc(var(--scale-factor) * var(--user-unit)); --scale-round-x: 1px; --scale-round-y: 1px; }
+      .textLayer { position: absolute; text-align: initial; inset: 0; overflow: clip; opacity: 1; line-height: 1; letter-spacing: normal; word-spacing: normal; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; z-index: 0;
+        --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
+      .textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; user-select: text; }
+      .textLayer > :not(.markedContent), .textLayer .markedContent span:not(.markedContent) { z-index: 1; --font-height: 0; font-size: calc(var(--text-scale-factor) * var(--font-height)); --scale-x: 1; --rotate: 0deg; transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
+      .textLayer .markedContent { display: contents; }
       .textLayer ::selection { background: rgba(0, 100, 255, 0.4); }
-      .textLayer .endOfContent { display: block; position: absolute; inset: 100% 0 0 0; z-index: -1; cursor: default; user-select: none; }
       #footer { display: flex; align-items: center; justify-content: center; padding: 8px 16px; background: #16213e; border-top: 1px solid #0f3460; gap: 12px; flex-shrink: 0; flex-wrap: wrap; }
       #footer button { background: #0f3460; border: none; color: #e0e0e0; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 14px; min-width: 36px; }
       #footer button:hover { background: #1a5276; }
@@ -66,7 +70,6 @@
     </div>
 
     <script src="../ext.js"></script>
-    <script src="../vendor/pdf.min.js"></script>
     <script src="pdf-zoom.js"></script>
     <script src="pdf-viewer.js"></script>
   </body>

@@ -51,11 +51,11 @@ A partir de la v2.3.0, l'extensió pot resumir PDFs amb capa de text mitjançant
 
 - **PDFs HTTPS remots:** Es descarreguen directament des del sidebar via `fetch()`. Això requereix `connect-src https:` a la CSP (`extension_pages`), que permet connexions a qualsevol origen HTTPS. **Implicació:** un atacant que aconseguís injecció a un script de l'extensió podria exfiltrar dades a qualsevol host HTTPS. Mitigacions:
   - Cap `eval()`, `Function()`, ni `innerHTML` sobre dades externes (verificat al codi).
-  - pdf.js configurat amb `isEvalSupported: false`, `disableFontFace: true`, `useSystemFonts: false`.
+  - pdf.js 6 (build legacy) no fa servir `eval()` ni `new Function()`; l'únic `Function("return this")()` (getter de core-js, inabastable) el treu `scripts/patch-vendor-amo.mjs`. Configurat amb `useWasm: false` (la CSP no té `'wasm-unsafe-eval'`: les imatges JBIG2/CCITT i JPX es decodifiquen amb els fitxers JS de `vendor/wasm/`), `disableFontFace: true`, `useSystemFonts: false`. Sense `cMapUrl`/`standardFontDataUrl`: pdf.js no fa cap petició de xarxa.
   - Tot el text extret es passa a Gemini embolcallat amb `<UNTRUSTED_CONTENT>`.
 - **PDFs locals (`file://`) i HTTP:** No es descarreguen via `fetch` (la CSP no inclou `file:` ni `http:` per principi de mínim privilegi). L'usuari els selecciona manualment via el botó «Triar un PDF de l'ordinador» (`<input type="file">`) i el contingut es llegeix amb `FileReader`/`ArrayBuffer` sense cap accés de xarxa.
 - **PDFs escanejats (sense capa de text):** No suportats (no s'incorpora OCR). Es retorna `[PDF-012]`.
-- **Worker pdf.js:** Carregat des de `vendor/pdf.worker.min.js` via `runtime.getURL()` (origen extensió, no remot).
+- **pdf.js i el seu worker:** mòduls ES del paquet (`vendor/pdf.min.mjs`, carregat amb `import()` només quan cal un PDF; `vendor/pdf.worker.min.mjs`, worker de tipus mòdul via `runtime.getURL()`). Origen extensió, mai remot. `web-ext lint` en dona 2 avisos `UNSAFE_VAR_ASSIGNMENT` («Unsafe call to import»): són els `import()` interns de pdf.js (worker de reserva i decodificadors d'imatge), amb URLs del paquet.
 - **Hashes SHA-256 de binaris vendoritzats:** Verificats al PR i registrats a `scripts/verify-vendor.mjs` (`npm run vendor:verify`).
 
 ### Permisos del navegador

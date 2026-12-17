@@ -22,7 +22,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SIDEBAR_DIR = resolve(ROOT, "sidebar");
 
 // Scripts que no es carreguen: llibreries grans que el harness substitueix per stubs.
-const STUBBED = new Set(["../vendor/pdf.min.js", "../Readability.js"]);
+const STUBBED = new Set(["../Readability.js"]);
 
 export function makeEvent() {
     const listeners = [];

@@ -57,13 +57,14 @@ bundle is minified.
 
 ## Vendored files
 
-Three files are vendored (pre-built) in the repository:
+These files are vendored (pre-built) in the repository (details and upstream hashes: `VENDORS.md`):
 
 | File | Source | Purpose |
 |------|--------|---------|
 | `Readability.js` (root) | [Mozilla/readability](https://github.com/mozilla/readability) | Article text extraction |
-| `vendor/pdf.min.js` | [pdf.js](https://mozilla.github.io/pdf.js/) v3.11.174 (legacy UMD) | PDF parsing (text layer extraction) |
-| `vendor/pdf.worker.min.js` | pdf.js v3.11.174 (legacy UMD) | PDF worker (CSP-safe, loaded via `runtime.getURL`) |
+| `vendor/pdf.min.mjs` | [pdf.js](https://mozilla.github.io/pdf.js/) 6.5.438 (`pdfjs-dist`, legacy build, ES module) | PDF parsing and viewer; loaded on demand with `import()` |
+| `vendor/pdf.worker.min.mjs` | pdf.js 6.5.438 (legacy build) | PDF worker (module worker, loaded via `runtime.getURL`) |
+| `vendor/wasm/*_nowasm_fallback.js` | pdf.js 6.5.438 (`pdfjs-dist/wasm`) | JS decoders for JBIG2/CCITT and JPX images (no WebAssembly: the CSP has no `wasm-unsafe-eval`) |
 
 SHA-256 hashes for all these files are recorded in `scripts/verify-vendor.mjs` and verified by:
 

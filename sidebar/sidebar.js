@@ -314,7 +314,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 const viewerFits = file.size <= MAX_PDF_VIEWER_BYTES;
                 const viewerBuffer = viewerFits ? buffer.slice(0) : null;
                 if (typeof extractPdfText !== "function") {
-                    throw new Error("pdf-extract no carregat (vendor/pdf.min.js)");
+                    throw new Error("pdf-extract no carregat");
                 }
                 const pdfResult = await extractPdfText(buffer);
                 // Només ara (extracció feta) canvia el títol: abans mostrava el

@@ -121,7 +121,7 @@ test("la build de producció (bundle) carrega els mateixos scripts, en el mateix
     // publicada (Chromium) no el carregués i petés només en producció.
     const html = readFileSync(resolve(ROOT, "sidebar/sidebar.html"), "utf8");
     const htmlSrcs = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1])
-        .filter(s => !["../vendor/pdf.min.js", "../Readability.js", "../theme.js"].includes(s)); // no van al bundle
+        .filter(s => !["../Readability.js", "../theme.js"].includes(s)); // no van al bundle (pdf.js es carrega amb import())
     const bundle = readFileSync(resolve(ROOT, "scripts/build-sidebar-bundle.mjs"), "utf8");
     const files = [...bundle.matchAll(/resolve\(root, "([^"]+\.js)"\)/g)].map(m => m[1]);
     const toSrc = (f) => f.startsWith("sidebar/") ? f.slice("sidebar/".length) : "../" + f;

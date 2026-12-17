@@ -26,11 +26,14 @@ async function loadViewer(search = "?key=k1&name=Informe%20anual.pdf") {
         storage: { session: { get: async (k) => ({ [k]: store[k] }), remove: async (k) => { calls.removed.push(k); delete store[k]; } } },
         runtime: { getURL: (p) => p },
     };
-    const page = { getViewport: ({ scale }) => ({ width: 100 * scale, height: 140 * scale, scale }), render: () => ({ promise: Promise.resolve() }), getTextContent: async () => ({}) };
+    const page = { getViewport: ({ scale }) => ({ width: 100 * scale, height: 140 * scale, scale, userUnit: 1 }), render: () => ({ promise: Promise.resolve() }), getTextContent: async () => ({}) };
+    calls.textLayers = [];
+    calls.getDocument = [];
     window.pdfjsLib = {
         GlobalWorkerOptions: {},
-        getDocument: () => ({ promise: Promise.resolve({ numPages: 3, getPage: async () => page, destroy() {} }) }),
-        renderTextLayer: () => ({ promise: Promise.resolve(), cancel() {} }),
+        getDocument: (o) => { calls.getDocument.push(o); return { promise: Promise.resolve({ numPages: 3, getPage: async () => page, destroy() {} }) }; },
+        // API de pdf.js 6: classe TextLayer amb render()/cancel()
+        TextLayer: class { constructor(o) { calls.textLayers.push(o); } render() { return Promise.resolve(); } cancel() {} },
     };
     const ctx = dom.getInternalVMContext();
     for (const f of ["../ext.js", "pdf-zoom.js", "pdf-viewer.js"]) {
@@ -93,4 +96,19 @@ test("visor PDF - en carregar, el focus entra al títol del document (un h1)", a
     const title = v.document.getElementById("doc-title");
     assert.equal(title.tagName, "H1");
     assert.equal(v.document.activeElement, title);
+});
+
+test("visor PDF - capa de text amb l'API de pdf.js 6 i les variables d'escala al contenidor", async () => {
+    const v = await loadViewer();
+    assert.ok(v.calls.textLayers.length >= 1, "s'ha de crear una TextLayer");
+    const tl = v.calls.textLayers.at(-1);
+    assert.equal(tl.container, v.document.getElementById("text-layer"));
+    assert.ok(tl.viewport && tl.viewport.scale > 0);
+    const wrapper = v.document.getElementById("page-wrapper");
+    assert.equal(wrapper.style.getPropertyValue("--scale-factor"), String(tl.viewport.scale));
+    assert.equal(wrapper.style.getPropertyValue("--user-unit"), "1");
+    assert.equal(v.window.pdfjsLib.GlobalWorkerOptions.workerSrc, "vendor/pdf.worker.min.mjs");
+    const opts = v.calls.getDocument.at(-1);
+    assert.equal(opts.useWasm, false);
+    assert.equal(opts.wasmUrl, "vendor/wasm/");
 });

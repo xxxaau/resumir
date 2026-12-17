@@ -24,6 +24,19 @@
     let zoom = 1.0;
     let sessionKey = null;
     let currentTextTask = null;
+    let pdfjs = null;
+
+    // pdf.js 6 és un mòdul ES: es carrega amb import() (també el deixa a globalThis.pdfjsLib).
+    // Especificador literal relatiu a sidebar/ (AMO avisa dels import() que no són literals).
+    async function loadPdfjs() {
+        if (globalThis.pdfjsLib) return globalThis.pdfjsLib;
+        try {
+            return await import("../vendor/pdf.min.mjs");
+        } catch (e) {
+            console.error("[pdf-viewer] no s'ha pogut carregar pdf.js:", e);
+            return null;
+        }
+    }
 
     function showError(msg) {
         loadingDiv.style.display = "none";
@@ -85,15 +98,18 @@
             pageWrapper.style.width = finalViewport.width + "px";
             pageWrapper.style.height = finalViewport.height + "px";
             textLayerDiv.replaceChildren();
-            textLayerDiv.style.setProperty("--scale-factor", finalViewport.scale);
+            // pdf.js 6 dimensiona la capa i els spans amb --total-scale-factor (= --scale-factor ×
+            // --user-unit, al CSS): sense --user-unit, les pàgines amb UserUnit ≠ 1 es desalineen.
+            pageWrapper.style.setProperty("--scale-factor", finalViewport.scale);
+            pageWrapper.style.setProperty("--user-unit", finalViewport.userUnit || 1);
             try {
                 const textContentSource = await page.getTextContent();
-                currentTextTask = pdfjsLib.renderTextLayer({
+                currentTextTask = new pdfjs.TextLayer({
                     textContentSource,
                     container: textLayerDiv,
                     viewport: finalViewport,
                 });
-                await currentTextTask.promise;
+                await currentTextTask.render();
             } catch (textErr) {
                 // AbortException de cancel() és esperat en re-renders ràpids; la resta es loga.
                 if (textErr?.name !== "AbortException") {
@@ -142,20 +158,23 @@
 
             const buffer = base64ToUint8Array(base64);
 
-            if (typeof pdfjsLib === "undefined") {
+            const runtime = (typeof ext !== "undefined" && ext && ext.runtime) || chrome.runtime;
+            pdfjs = await loadPdfjs();
+            if (!pdfjs) {
                 showError("pdf.js no carregat.");
                 return;
             }
-
-            const runtime = (ext && ext.runtime) || chrome.runtime;
             if (runtime && runtime.getURL) {
-                pdfjsLib.GlobalWorkerOptions.workerSrc = runtime.getURL("vendor/pdf.worker.min.js");
+                pdfjs.GlobalWorkerOptions.workerSrc = runtime.getURL("vendor/pdf.worker.min.mjs");
             }
 
-            const loadingTask = pdfjsLib.getDocument({
+            const loadingTask = pdfjs.getDocument({
                 data: buffer,
                 disableFontFace: true,
-                isEvalSupported: false,
+                // Sense WebAssembly (la CSP no té 'wasm-unsafe-eval'): les imatges JBIG2/CCITT i
+                // JPX es decodifiquen amb els fitxers JS de vendor/wasm/ (la barra final cal).
+                useWasm: false,
+                wasmUrl: runtime && runtime.getURL ? runtime.getURL("vendor/wasm/") : undefined,
                 useSystemFonts: false,
                 verbosity: 0,
             });

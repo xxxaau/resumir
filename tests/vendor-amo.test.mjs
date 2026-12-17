@@ -27,6 +27,16 @@ function scanAmoWarnings(filePath) {
         hits.push({ line, col, text: ctx });
     }
 
+    // Function(...) sense new — p. ex. el getter de core-js Function("return this")()
+    const bareFuncRe = /(^|[^\w$.])Function\s*\(/g;
+    while ((m = bareFuncRe.exec(src)) !== null) {
+        const at = m.index + m[1].length;
+        const line = src.slice(0, at).split("\n").length;
+        const col = at - src.lastIndexOf("\n", at);
+        const ctx = src.slice(at, at + 60).replace(/\n/g, " ");
+        if (!/^Function\s*\(\s*\)?\s*\{/.test(ctx)) hits.push({ line, col, text: ctx });
+    }
+
     // eval(...) — crida directa (no indirecta via (0, eval)(...))
     const evalRe = /[^.]\beval\s*\(/g;
     while ((m = evalRe.exec(src)) !== null) {
@@ -40,8 +50,10 @@ function scanAmoWarnings(filePath) {
 }
 
 const VENDOR_FILES = [
-    "vendor/pdf.min.js",
-    "vendor/pdf.worker.min.js",
+    "vendor/pdf.min.mjs",
+    "vendor/pdf.worker.min.mjs",
+    "vendor/wasm/jbig2_nowasm_fallback.js",
+    "vendor/wasm/openjpeg_nowasm_fallback.js",
 ];
 
 describe("AMO — vendor files", () => {

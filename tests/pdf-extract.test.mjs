@@ -248,6 +248,7 @@ test("extractPdfText: pdfjsLib no carregat → code=NO_LIB", async () => {
     global.ext = { runtime: { getURL: () => "" } };
     const mod = require("../sidebar/pdf-extract.js");
     mod._resetWorkerInit();
+    mod._setPdfjsImporter(() => Promise.reject(new Error("no es pot carregar")));
     await assert.rejects(
         mod.extractPdfText(new ArrayBuffer(8)),
         (err) => err.code === "NO_LIB"
@@ -338,7 +339,7 @@ test("extractPdfText: inicialitza el worker amb ext.runtime.getURL", async () =>
     });
     const { extractPdfText } = installMocks(pdfjsMock);
     await extractPdfText(new ArrayBuffer(8));
-    assert.equal(pdfjsMock.GlobalWorkerOptions.workerSrc, "chrome-extension://mock/vendor/pdf.worker.min.js");
+    assert.equal(pdfjsMock.GlobalWorkerOptions.workerSrc, "chrome-extension://mock/vendor/pdf.worker.min.mjs");
     cleanupMocks();
 });
 
@@ -440,4 +441,36 @@ test("looksLikePdfByHead: retorna false si resposta no-ok (404)", async () => {
     } finally {
         globalThis.fetch = origFetch;
     }
+});
+
+// ---------------------------------------------------------------------------
+// Càrrega de pdf.js sota demanda (pdf.js 6: mòdul ES, import() en lloc de <script>)
+// ---------------------------------------------------------------------------
+
+test("extractPdfText: una càrrega fallida de pdf.js no es queda desada (el PDF següent ho torna a provar)", async () => {
+    delete global.pdfjsLib;
+    global.ext = { runtime: { getURL: (p) => `chrome-extension://mock/${p}` } };
+    const mod = require("../sidebar/pdf-extract.js");
+    mod._resetWorkerInit();
+    mod._setPdfjsImporter(() => Promise.reject(new Error("no es pot carregar")));
+    await assert.rejects(mod.extractPdfText(new ArrayBuffer(8)), (err) => err.code === "NO_LIB");
+    // Ara pdf.js sí que hi és: ha de funcionar sense reiniciar res
+    const longText = "enough text here to pass scanned detection threshold yes indeed. ".repeat(3);
+    global.pdfjsLib = makePdfjsMock({ numPages: 1, pageTexts: [[longText]] });
+    const res = await mod.extractPdfText(new ArrayBuffer(8));
+    assert.ok(res.text.includes("enough text"));
+    cleanupMocks();
+});
+
+test("extractPdfText: getDocument sense WebAssembly i amb els decodificadors JS de vendor/wasm/", async () => {
+    const longText = "enough text here to pass scanned detection threshold yes indeed. ".repeat(3);
+    const pdfjsMock = makePdfjsMock({ numPages: 1, pageTexts: [[longText]] });
+    let opts = null;
+    const orig = pdfjsMock.getDocument;
+    pdfjsMock.getDocument = (o) => { opts = o; return orig(o); };
+    const { extractPdfText } = installMocks(pdfjsMock);
+    await extractPdfText(new ArrayBuffer(8));
+    assert.equal(opts.useWasm, false);
+    assert.equal(opts.wasmUrl, "chrome-extension://mock/vendor/wasm/", "wasmUrl ha d'acabar en barra");
+    cleanupMocks();
 });

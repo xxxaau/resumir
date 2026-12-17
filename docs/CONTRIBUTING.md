@@ -115,8 +115,9 @@ npm run dev     # genera build_firefox_dev/ i build_chromium_dev/ (carrega'ls al
 │                           # (npm run icons:gen); npm run dev/prod les copia a icons/
 │
 ├── vendor/                 # Llibreries vendoritzades
-│   ├── pdf.min.js          # pdf.js (extracció de text PDF)
-│   └── pdf.worker.min.js   # Worker pdf.js
+│   ├── pdf.min.mjs         # pdf.js 6 (extracció de text i visor), es carrega amb import()
+│   ├── pdf.worker.min.mjs  # Worker pdf.js (mòdul)
+│   └── wasm/               # Decodificadors JS d'imatges JBIG2/CCITT i JPX (+ llicències)
 │
 ├── tests/                  # tests unitaris i E2E (npm test)
 │   └── *.test.mjs          # Node.js built-in test runner

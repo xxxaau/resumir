@@ -24,6 +24,10 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
   (429) o falla el servidor (5xx, també 504).
 
 ### Canviat
+- **Lectura de PDF:** el lector intern s'actualitza a pdf.js 6.5 (abans 3.11, de 2023): tres anys de
+  correccions de seguretat i de lectura. Algunes paraules que abans sortien partides (p. ex. «T race») ara
+  s'extreuen senceres, i la barra lateral s'obre més lleugera perquè el lector només es carrega quan
+  cal un PDF.
 - **Models disponibles:** Gemini 4 Argon ja no es suggereix: Google el retira el 15/12/2026 i el
   redirigeix a Gemini 4 Carbon, que té el mateix preu.
 - **Configuració → Dades:** la taula de privadesa diu que el text també s'envia a Gemini quan demanes

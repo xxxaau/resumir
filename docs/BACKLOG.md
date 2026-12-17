@@ -29,12 +29,8 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
 
 Origen: auditoria sencera (seguretat, docs, build/CI). Ja fet: dependències, Dependabot,
 `release.yml` amb build/publish separats i aprovació obligatòria, tags `v*` immutables, escaneig de
-secrets, accions per SHA, docs de xarxa i 5 fixes de codi (vegeu CHANGELOG). Queda:
+secrets, accions per SHA, docs de xarxa, 5 fixes de codi i pdf.js 6.5 (vegeu CHANGELOG). Queda:
 
-- **Actualitzar pdf.js** (3.11.174, de 2023) — **Alta.** El CVE-2024-4367 ja està neutralitzat
-  (`isEvalSupported: false`, pedaç AMO, CSP), però falten tres anys de correccions en llegir PDF de webs
-  no fiables. Cal refer `patch-vendor-amo.mjs`, els hashes de `verify-vendor.mjs` i `VENDORS.md`, i
-  provar el visor i l'extracció en tots dos navegadors.
 - **Storage ple** — **Mitjana.** Sense `unlimitedStorage`, Chromium limita `storage.local` a ~10 MB;
   500 resums (mapes, Anki…) s'hi poden acostar. Opcions: pressupost en bytes amb `getBytesInUse` o el
   permís (toca privadesa/AMO). Avisar l'usuari quan un desat falla per quota.

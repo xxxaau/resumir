@@ -2,7 +2,8 @@
  * If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 // sidebar/pdf-extract.js
-// Extracció de text de fitxers PDF (locals i remots) usant pdf.js (vendor/pdf.min.js).
+// Extracció de text de fitxers PDF (locals i remots) usant pdf.js (vendor/pdf.min.mjs, es carrega
+// només quan cal amb import()).
 //
 // API agnòstica: accepta una URL (string) o un ArrayBuffer/Uint8Array.
 // Disseny pensat per ser reutilitzable en un futur plugin Zotero sense canvis.
@@ -27,22 +28,36 @@ function _tooBigError(bytes, maxBytes = MAX_PDF_BYTES) {
     );
 }
 
-// Estat intern: worker inicialitzat una sola vegada per sessió de sidebar
-let _pdfWorkerInitialized = false;
+function _extUrl(path) {
+    if (typeof ext !== "undefined" && ext.runtime && ext.runtime.getURL) return ext.runtime.getURL(path);
+    if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) return chrome.runtime.getURL(path);
+    return null;
+}
 
-function _initPdfWorker() {
-    if (_pdfWorkerInitialized) return;
-    if (typeof pdfjsLib === "undefined") {
-        throw Object.assign(new Error("pdf.js no carregat (vendor/pdf.min.js)"), { code: "NO_LIB" });
+// pdf.js (~540 KB) es carrega la primera vegada que cal, no en obrir la barra. És un mòdul ES:
+// l'import() en retorna l'API (i també la deixa a globalThis.pdfjsLib). Si ja hi és (tests), es fa
+// servir aquest. Una càrrega fallida no es guarda: el PDF següent ho torna a provar.
+let _pdfjsPromise = null;
+// Especificador literal i relatiu a aquest fitxer (sidebar/ i el bundle de sidebar/): AMO no avisa
+// d'un import() de literal. Els tests el substitueixen per simular una càrrega fallida.
+let _importPdfjs = () => import("../vendor/pdf.min.mjs");
+
+function _loadPdfjs() {
+    if (!_pdfjsPromise) {
+        _pdfjsPromise = (async () => {
+            let lib = globalThis.pdfjsLib;
+            if (!lib) lib = await _importPdfjs();
+            if (!lib || typeof lib.getDocument !== "function") throw new Error("API de pdf.js absent");
+            // El worker és un mòdul (pdf.js el crea amb type: "module").
+            const workerSrc = _extUrl("vendor/pdf.worker.min.mjs");
+            if (workerSrc) lib.GlobalWorkerOptions.workerSrc = workerSrc;
+            return lib;
+        })().catch((err) => {
+            _pdfjsPromise = null;
+            throw Object.assign(new Error("pdf.js no carregat (vendor/pdf.min.mjs): " + (err?.message || err)), { code: "NO_LIB", cause: err });
+        });
     }
-    // ext.runtime.getURL retorna l'URL absolut del worker dins del paquet d'extensió.
-    // El worker ha d'estar declarat a web_accessible_resources al manifest.
-    if (typeof ext !== "undefined" && ext.runtime && ext.runtime.getURL) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = ext.runtime.getURL("vendor/pdf.worker.min.js");
-    } else if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = chrome.runtime.getURL("vendor/pdf.worker.min.js");
-    }
-    _pdfWorkerInitialized = true;
+    return _pdfjsPromise;
 }
 
 /**
@@ -119,7 +134,7 @@ async function looksLikePdfByHead(url, { timeoutMs = 5000 } = {}) {
  * @throws {Error} amb propietat `code` (vegeu capçalera del fitxer).
  */
 async function extractPdfText(urlOrBuffer, options = {}) {
-    _initPdfWorker();
+    const pdfjs = await _loadPdfjs();
 
     const MAX_PAGES = options.maxPages || 500;
     const MAX_CHARS = options.maxChars || 2_000_000;
@@ -170,10 +185,13 @@ async function extractPdfText(urlOrBuffer, options = {}) {
     let loadingTask = null;
     let pdfDoc;
     try {
-        loadingTask = pdfjsLib.getDocument({
+        loadingTask = pdfjs.getDocument({
             data,
             disableFontFace: true,    // Evita carregar fonts (només extraiem text)
-            isEvalSupported: false,   // CSP-friendly: no eval() ni Function()
+            // Sense WebAssembly (la CSP no té 'wasm-unsafe-eval'): els decodificadors JS d'imatges
+            // de vendor/wasm/. El text no els necessita, però pdf.js els pot demanar.
+            useWasm: false,
+            wasmUrl: _extUrl("vendor/wasm/") || undefined,
             useSystemFonts: false,
             verbosity: 0,             // Silencia logs de pdf.js
         });
@@ -282,5 +300,6 @@ async function extractPdfText(urlOrBuffer, options = {}) {
 
 // Export Node (tests unitaris). Ignorat al navegador.
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { isPdfUrl, looksLikePdfByHead, extractPdfText, _resetWorkerInit: () => { _pdfWorkerInitialized = false; } };
+    module.exports = { isPdfUrl, looksLikePdfByHead, extractPdfText, _resetWorkerInit: () => { _pdfjsPromise = null; },
+        _setPdfjsImporter: (fn) => { _importPdfjs = fn; } };
 }

@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 /**
  * scripts/patch-vendor-amo.mjs
- * Elimina les crides a eval() i new Function() dels fitxers vendor
- * per tal que l'AMO (addons.mozilla.org) no generi warnings.
+ * Treu del pdf.js vendoritzat l'única construcció que AMO (addons.mozilla.org)
+ * marca com a eval: el constructor Function.
  *
- * pdf.js v3.11.174 conté:
- *   - isEvalSupported(): new Function("")  — detecta suport a eval (2 fitxers)
- *   - new Function("c","size",...)    — compilació de glyphs CMap (pdf.min.js)
- *   - new Function("src","srcOffset",...) — compilació PostScript (worker)
- *   - Function("return this")() — obtenció del global object (2 fitxers)
- *   - eval("require")            — worker loader en mode Node.js (pdf.min.js)
+ * pdf.js 6.5.438 (build legacy) ja no fa servir eval() ni new Function(). Només
+ * hi queda, un cop per fitxer, el getter del global de core-js:
+ *   "object"==typeof globalThis&&globalThis || … || Function("return this")()
+ * La branca de Function no s'executa mai (globalThis existeix sempre a Firefox i
+ * Chromium 142+): es substitueix per `globalThis`.
  *
- * Totes les substitucions preserven semàntica o són dead code en un
- * context d'extensió de navegador (Firefox/Chromium).
+ * S'aplica sobre els fitxers ORIGINALS de pdfjs-dist (legacy/build/*.min.mjs) un
+ * cop copiats a vendor/. Si el patró no hi és exactament una vegada, s'atura.
+ * Després: actualitza EXPECTED a scripts/verify-vendor.mjs i VENDORS.md.
  *
  * Usage:
  *   node scripts/patch-vendor-amo.mjs
@@ -25,70 +25,19 @@ import { fileURLToPath } from "url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "..");
 
-const CHANGES = [];
+const PATTERN = 'Function("return this")()';
+const FILES = ["vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs"];
 
-function patchFile(relPath, replacements) {
-    const fullPath = resolve(root, relPath);
-    let content = readFileSync(fullPath, "utf8");
-
-    for (const { oldStr, newStr, desc } of replacements) {
-        if (!content.includes(oldStr)) {
-            console.error(`✗ ${relPath}: no s'ha trobat "${desc}". El vendor pot haver canviat — revisa VENDORS.md.`);
-            process.exit(1);
-        }
-        content = content.replace(oldStr, newStr);
-        CHANGES.push(`  ✓ ${desc}`);
+for (const rel of FILES) {
+    const fullPath = resolve(root, rel);
+    const content = readFileSync(fullPath, "utf8");
+    const count = content.split(PATTERN).length - 1;
+    if (count !== 1) {
+        console.error(`✗ ${rel}: s'esperava 1 aparició de ${PATTERN} i n'hi ha ${count}. ` +
+            "El vendor ha canviat (o ja està pedaçat) — revisa VENDORS.md.");
+        process.exit(1);
     }
-
-    writeFileSync(fullPath, content, "utf8");
-    CHANGES.push(`  ✓ ${relPath}: desat`);
+    writeFileSync(fullPath, content.replace(PATTERN, "globalThis"), "utf8");
+    console.log(`  ✓ ${rel}: Function("return this")() → globalThis`);
 }
-
-// ─── Ambdós fitxers ────────────────────────────────────────────────────
-
-// isEvalSupported retorna false: tot new Function(...) intern pren la
-// ruta intèrpret (fallback) i no s'usa el constructor Function.
-patchFile("vendor/pdf.min.js", [
-    {
-        oldStr: 'function isEvalSupported(){try{new Function("");return!0}catch{return!1}}()',
-        newStr: 'function isEvalSupported(){return!1}()',
-        desc:   'isEvalSupported() retorna false (desactiva new Function optimitzacions)',
-    },
-    {
-        oldStr: 'Function("return this")()',
-        newStr: 'globalThis',
-        desc:   'UMD global getter: Function("return this")() → globalThis',
-    },
-    {
-        oldStr: 'eval("require")(this.workerSrc)',
-        newStr: 'require(this.workerSrc)',
-        desc:   'worker loader: eval("require") → require directe',
-    },
-    {
-        oldStr: 'new Function("c","size",t.join(""))',
-        newStr: '(void 0)',
-        desc:   'dead code (isEvalSupported=false): new Function per glyphs eliminat',
-    },
-]);
-
-patchFile("vendor/pdf.worker.min.js", [
-    {
-        oldStr: 'function isEvalSupported(){try{new Function("");return!0}catch{return!1}}()',
-        newStr: 'function isEvalSupported(){return!1}()',
-        desc:   'isEvalSupported() retorna false (desactiva new Function optimitzacions)',
-    },
-    {
-        oldStr: 'Function("return this")()',
-        newStr: 'globalThis',
-        desc:   'UMD global getter: Function("return this")() → globalThis',
-    },
-    {
-        oldStr: 'new Function("src","srcOffset","dest","destOffset",e)',
-        newStr: '(void 0)',
-        desc:   'dead code (isEvalSupported=false): new Function per PostScript eliminat',
-    },
-]);
-
-console.log("\n📦 AMO patches aplicats:\n");
-for (const c of CHANGES) console.log(c);
-console.log("\n✅ Tots els fitxers vendor processats correctament.");
+console.log("\n✅ Pedaç AMO aplicat.");
