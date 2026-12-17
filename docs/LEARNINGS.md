@@ -7,6 +7,7 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 
 ## Índex
 
+- Auditoria sencera: `audit fix` i pins exactes, timers de Node, locks entre pàgines i CI amb mínim privilegi — Sessió 2026-12-17
 - Backlog de la 2.7.4: 11 errors enxampats per la revisió d'Opus (tests, privadesa, layout, procés) — Sessió 2026-12-10
 - Release v2.7.3: `String.replace` amb `$&`, carpetes dev antigues, amplada de la barra i models — Sessió 2026-11-23
 - Revisió del procés de release (passos, capçalera del CHANGELOG, §8 superada) — Sessió 2026-10-20
@@ -25,6 +26,44 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 - Fix — Sessió 2026-06-10: la "bombolla" dels botons del mapa
 - Aprenentatges — Sessió v2.3.1+ (2026-06-05)
 - Aprenentatges — Sessió v2.2.10 (2026-05-22)
+
+---
+
+# Auditoria sencera: `audit fix` i pins exactes, timers de Node, locks entre pàgines i CI — Sessió 2026-12-17
+
+Auditoria de tot el projecte en tres eixos (seguretat del codi, docs, build/CI) i execució per blocs
+amb pla revisat per Opus abans i diff revisat després. Lliçons:
+
+1. **`npm audit fix` mou dependències fixades a una versió exacta.** Va pujar esbuild 0.27.3 → 0.27.7
+   dins del rang `^`, però `package.json` `allowScripts` el fixa a `esbuild@0.27.3`. *Regla:* després
+   d'un `audit fix`, mira si s'ha mogut algun paquet fixat (`npm ls esbuild`); si cal, desfés el lock i
+   actualitza només els vulnerables (`npm update <paquets>`). I compara el SHA-256 dels ZIPs abans i
+   després: si no canvien, el que es publica no s'ha tocat. Dependabot ignora esbuild pel mateix motiu.
+2. **Un bloqueig en memòria no serialitza dues barres laterals.** Cada finestra és una pàgina amb la seva
+   còpia de `cache.js`; la cua de promeses de l'índex era per pàgina. Les estadístiques ja feien servir
+   `navigator.locks`; la memòria cau no. *Regla:* qualsevol read-modify-write de `storage.local` que
+   pugui passar des de dues finestres va amb `navigator.locks`. Per provar-ho: carregar el mòdul dues
+   vegades (`delete require.cache`) amb storage i locks compartits.
+3. **`AbortSignal.timeout` de Node no manté viu el bucle d'esdeveniments.** Un test que espera que el
+   temps s'esgoti acaba «cancelled: event loop has already resolved». I un `setInterval` per mantenir-lo
+   viu fa que, *sense* el fix, el procés es pengi per sempre (i el `git stash pop` encadenat amb `&&` no
+   s'executa: el fix es queda al stash). *Regla:* un sol `setTimeout` acotat, més curt que el `timeout`
+   del test, i fer el `stash pop` amb `;`, no amb `&&`.
+4. **Un `catch` ample s'empassa els errors nous.** El reintent del PDF tenia `catch (permErr)` pensat
+   per a `permissions.request`; el `throw` de mida (i el del temps esgotat) que hi vaig afegir a dins
+   desapareixia. *Regla:* quan afegeixis un `throw` dins d'un `try`, llegeix què fa el seu `catch`.
+5. **El codi d'error es perd abans d'arribar a l'usuari.** `pdfErrorMessage` tradueix el `code` a la
+   taula `PDF_ERROR_MESSAGES`: un missatge propi amb `code: FETCH_FAILED` sortia com el genèric
+   [PDF-015]. Cas nou = codi nou (PDF-018), i el test comprova el text final, no el codi.
+6. **Workflows: la separació de jobs és el que treu el token als scripts d'install.** `contents: write`
+   + `checkout` amb credencials desades vol dir que `npm ci` i `npx` corren amb un token d'escriptura.
+   Build de només lectura (`persist-credentials: false`) + job `publish` que només descarrega
+   l'artefacte i crea la Release. `configure-pages` demana permís de Pages: si no se'n fan servir les
+   sortides, fora. `workflow_dispatch` com a assaig (sense `publish`) perquè el build es provi abans
+   del dia de la release.
+7. **Docs de xarxa que es desfasen soles.** SECURITY i ARCHITECTURE no deien res de YouTube ni del HEAD
+   dels PDF perquè cap fila de `DOCS-INDEX` lligava el codi que fa `fetch` amb els docs que en parlen.
+   Ara hi ha la fila «Destinacions de xarxa»: una petició nova vol dir revisar-la.
 
 ---
 
