@@ -37,7 +37,7 @@ Tractaré el report amb confidencialitat i faré un esforç per abordar-lo ràpi
 - **Úniques connexions que fa l'extensió** (sempre per una acció de l'usuari):
   - `https://generativelanguage.googleapis.com` (Gemini API): generació (`sidebar/api.js`), comprovació de la clau (`shared/api-key.js`) i llista de models (`options/settings-models.js`). La clau va a la capçalera `x-goog-api-key`.
   - Hacker News: en resumir un fil (`/item`) amb enllaç extern, es descarrega l'article enllaçat sense credencials (`sidebar/content.js`; proteccions SSRF a sota).
-  - PDF remots HTTPS: GET del PDF de la pestanya sense credencials, i una petició HEAD a la URL https de la pestanya (sense extensió `.pdf`) per llegir-ne el `Content-Type` (`sidebar/pdf-extract.js`) — vegeu secció PDF.
+  - PDF remots HTTPS: GET del PDF de la pestanya sense credencials, i una petició HEAD a la URL https de la pestanya (sense extensió `.pdf`) per llegir-ne el `Content-Type` (GET a `sidebar/content.js`, HEAD a `sidebar/pdf-extract.js`) — vegeu secció PDF.
   - YouTube: subtítols i transcripció. Des del panell, GET de la URL de subtítols que dona el reproductor (host restringit a `youtube.com` / `googleapis.com`); des de la pàgina (`world: "MAIN"`), les mateixes peticions que fa el reproductor a `youtube.com` (timedtext i `/youtubei/v1/get_transcript`) amb la sessió del navegador.
   - Obsidian: no és una connexió de xarxa — s'obre l'URI local `obsidian://`
 

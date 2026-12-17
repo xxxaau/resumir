@@ -24,7 +24,7 @@ El text de la pàgina que es processa no es desa externament per l'extensió mat
 Per a generar els resums, l'extensió envia el contingut de text de la pàgina web que estàs visitant (i que explícitament demanes resumir) als servidors de Google.
 
 - **Què s'envia**: El text i títol de la pàgina web activa quan demanes un resum o qualsevol altra acció que generi text (mapa conceptual, targetes d'Anki, aprofundiment…), amb les instruccions corresponents. Aquesta informació s'envia a Google Gemini; si un model supera la quota, l'extensió pot reenviar el mateix text a un altre model de Gemini.
-- **A on s'envia**: Al servei `generativelanguage.googleapis.com` (Google Gemini API).
+- **A on s'envia**: Al servei `generativelanguage.googleapis.com` (Google Gemini API). Al mateix servei, amb la teva clau i sense cap text de pàgina, l'extensió també comprova si la clau és vàlida i, quan ho demanes a la configuració, en baixa la llista de models.
 - **Com s'envia**: L'API Key s'envia via header HTTP (`x-goog-api-key`), mai en una URL.
 - **Tractament de Google**: L'ús d'aquestes dades es regeix per la [Política de Privadesa de Google](https://policies.google.com/privacy) i els [Termes de Servei de la API de Generative AI](https://ai.google.dev/terms).
 - **No entrenament**: Si fas servir una API Key de pagament o enterprise, Google no utilitza les teves dades per entrenar els seus models. Amb claus gratuïtes, consulta les condicions específiques de Google.

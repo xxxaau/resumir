@@ -190,7 +190,7 @@ Sidebar reacts via storage.onChanged (no background messaging)
 
 ### Other network requests (all user-triggered, from the browser)
 - **Hacker News**: the linked article of an `/item` thread, without credentials, with SSRF guards (`sidebar/content.js`)
-- **Remote PDFs**: GET of the tab's PDF, plus a HEAD probe on https URLs without `.pdf` to read `Content-Type` (`sidebar/pdf-extract.js`)
+- **Remote PDFs**: GET of the tab's PDF, plus a HEAD probe on https URLs without `.pdf` to read `Content-Type` (GET in `sidebar/content.js`, HEAD in `sidebar/pdf-extract.js`)
 - **YouTube**: captions/transcript — from the sidebar (caption URL given by the player, host restricted to `youtube.com`/`googleapis.com`) and from the page (`world: "MAIN"`, timedtext and `/youtubei/v1/get_transcript` with the browser session)
 
 ### Browser Messaging API

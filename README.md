@@ -97,7 +97,7 @@ L'extensió **no es publica al Chrome Web Store** (descartat). Per instal·lar-l
 **Confiança radical**: el teu coneixement és teu. Literalment.
 
 - **Sense seguiment ni telemetria**: la clau API, l'historial i les estadístiques viuen només al teu navegador (`storage.local`); les preferències es desen a `storage.sync` (només se sincronitzen al teu compte del navegador si hi tens la sincronització activada)
-- **Sense servidors propis**: el contingut s'envia directament a l'API de Google Gemini (HTTPS), i només quan tu ho demanes (resumir, mapa, targetes…). Per resumir un fil de Hacker News, un PDF remot o un vídeo de YouTube, el navegador també en descarrega l'article, el PDF o els subtítols, sense enviar-hi cap dada teva
+- **Sense servidors propis**: el contingut s'envia directament a l'API de Google Gemini (HTTPS), i només quan tu ho demanes (resumir, mapa, targetes…). Per resumir un fil de Hacker News, un PDF remot o un vídeo de YouTube, el navegador també en descarrega l'article, el PDF o els subtítols (aquests, des de YouTube amb la teva sessió, com el reproductor), sense enviar-hi el teu text ni la teva clau. Detall a la [política de privadesa](docs/PRIVACY_POLICY.md)
 - **Permís d'accés a pàgines** (`<all_urls>`): es concedeix a la instal·lació perquè puguis resumir qualsevol pàgina sense un avís de permís a cada lloc. L'extensió només llegeix el contingut quan tu ho demanes — mai en segon pla
 - **Seguretat**: CSP restrictiva, protecció contra contingut no fiable als prompts, vendors verificats per hash (SHA-256)
 
