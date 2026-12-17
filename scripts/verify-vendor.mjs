@@ -47,7 +47,7 @@ for (const [filename, expectedHash] of Object.entries(EXPECTED)) {
         console.error(`✗ ${filename}: hash no coincideix`);
         console.error(`  esperat: ${expectedHash}`);
         console.error(`  obtingut: ${actualHash}`);
-        console.error(`  Executa npm run vendor:patch && npm run vendor:verify si has actualitzat les dependències.`);
+        console.error(`  Si has actualitzat un vendor: node scripts/patch-vendor-amo.mjs (només pdf.js), actualitza EXPECTED en aquest fitxer i VENDORS.md, i torna a córrer npm run vendor:verify.`);
         allOk = false;
     }
 }
