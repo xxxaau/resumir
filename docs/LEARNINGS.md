@@ -64,6 +64,20 @@ amb pla revisat per Opus abans i diff revisat després. Lliçons:
 7. **Docs de xarxa que es desfasen soles.** SECURITY i ARCHITECTURE no deien res de YouTube ni del HEAD
    dels PDF perquè cap fila de `DOCS-INDEX` lligava el codi que fa `fetch` amb els docs que en parlen.
    Ara hi ha la fila «Destinacions de xarxa»: una petició nova vol dir revisar-la.
+8. **pdf.js 6: la CSP sense WebAssembly amaga una regressió d'imatges.** Des de la 5, JBIG2, CCITT i
+   JPX es decodifiquen amb wasm i, si no es pot, s'importa `${wasmUrl}*_nowasm_fallback.js`. Sense
+   `wasmUrl`, la URL és `null…` i la imatge no es dibuixa, **sense cap error** (amb `verbosity: 0`). El
+   text no en depèn, així que els tests d'extracció no ho veuen. *Regla:* en actualitzar pdf.js, prova
+   el visor amb PDFs de `mozilla/pdf.js/test/pdfs` (JPX, CCITT, JBIG2, pàgines `/Rotate`) i fes un
+   control negatiu (sense els fitxers, la comprovació ha de fallar) per saber que la prova mesura alguna cosa.
+9. **El worker simulat també passa els tests.** Si el Worker de mòdul falla, pdf.js treballa al fil
+   principal en silenci. Comprova-ho en viu: `loadingTask._worker.port instanceof Worker` (Firefox,
+   BiDi) o `page.workers()` (Playwright).
+10. **`import()` amb un argument variable és un avís d'AMO** (`UNSAFE_VAR_ASSIGNMENT`). Un literal
+    relatiu (`import("../vendor/pdf.min.mjs")`) no avisa i, des d'un script clàssic, es resol respecte
+    del fitxer: funciona igual amb `sidebar/pdf-extract.js` solt i amb `sidebar/sidebar.bundle.js`.
+    Els dos avisos que queden són de dins de pdf.js. Firefox BiDi: per avaluar dins de pàgines
+    `moz-extension://` cal, a més de `-remote-allow-system-access`, l'entorn `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`.
 
 ---
 
