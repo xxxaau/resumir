@@ -176,7 +176,9 @@ git push origin vX.Y.Z   # el tag dispara release.yml (build + Release amb ZIPs)
 > ℹ️ `release.yml` té dos jobs: `build` (només lectura: comprova que el commit és a `main`, lint,
 > build, prerelease, vendors, `web-ext lint`, codi font, notes) i `publish` (l'únic amb permís
 > d'escriptura, a l'environment `release`), que crea la Release. Per això cal pujar `main` **abans**
-> del tag. Si l'environment demana aprovació i triga més de 7 dies, els fitxers del build caduquen:
+> del tag. `publish` **espera aprovació**: a la pestanya Actions, «Review deployments» → `release` →
+> «Approve». Els tags `v*` són immutables a GitHub (regla «Tags de versió immutables»): un tag ja
+> pujat no es pot moure ni esborrar; si està malament, publica una versió patch nova. Si l'environment demana aprovació i triga més de 7 dies, els fitxers del build caduquen:
 > torna a córrer tots els jobs, no només `publish`. Per assajar-lo sense publicar:
 > `gh workflow run release.yml --ref main` (fa el build i se salta `publish`).
 

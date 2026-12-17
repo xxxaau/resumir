@@ -28,13 +28,9 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
 ## Pendents de l'auditoria del 2026-12-17
 
 Origen: auditoria sencera (seguretat, docs, build/CI). Ja fet: dependències, Dependabot,
-`release.yml` amb build/publish separats, accions per SHA, docs de xarxa i 5 fixes de codi
-(vegeu CHANGELOG). Queda:
+`release.yml` amb build/publish separats i aprovació obligatòria, tags `v*` immutables, escaneig de
+secrets, accions per SHA, docs de xarxa i 5 fixes de codi (vegeu CHANGELOG). Queda:
 
-- **Protegir la publicació a GitHub** — **Baixa** (configuració del repo, no codi). Revisor obligatori
-  a l'environment `release` (si s'hi posa política de desplegament, cal una regla de tag `v*`, no
-  «protected branches»), regla de tags `v*`, i activar l'escaneig de secrets + push protection i les
-  alertes/PRs de seguretat de Dependabot. Cal la confirmació de l'usuari.
 - **Actualitzar pdf.js** (3.11.174, de 2023) — **Alta.** El CVE-2024-4367 ja està neutralitzat
   (`isEvalSupported: false`, pedaç AMO, CSP), però falten tres anys de correccions en llegir PDF de webs
   no fiables. Cal refer `patch-vendor-amo.mjs`, els hashes de `verify-vendor.mjs` i `VENDORS.md`, i
