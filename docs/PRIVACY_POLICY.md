@@ -1,6 +1,6 @@
 # Política de Privadesa - Resumir
 
-**Última actualització:** 11 de desembre de 2026
+**Última actualització:** 17 de desembre de 2026
 
 La teva privadesa és important per a nosaltres. Aquesta política explica com l'extensió **Resumir** gestiona les teves dades.
 
@@ -35,7 +35,7 @@ Quan resumeixes un fil de Hacker News, l'extensió descarrega (sense galetes ni 
 
 
 - Quan resums vídeos de **YouTube**, l'extensió executa un petit script en el context de la pàgina (`world: "MAIN"`) per llegir les dades del reproductor ja carregades al navegador i obtenir-ne la transcripció (també l'automàtica).
-- Per obtenir-la, l'extensió pot fer les mateixes peticions que fa el reproductor de YouTube (subtítols i transcripció) **a youtube.com, amb la teva sessió del navegador**. Mai fa peticions a tercers i no s'hi envia cap dada teva més enllà del que ja envia el reproductor.
+- Per obtenir-la, l'extensió pot fer les mateixes peticions que fa el reproductor de YouTube (subtítols i transcripció) **a youtube.com, amb la teva sessió del navegador** (i, si el reproductor ho indica, als servidors de subtítols de Google a googleapis.com). Mai fa peticions a tercers i no s'hi envia cap dada teva més enllà del que ja envia el reproductor.
 
 ## 4. Permisos Requerits
 

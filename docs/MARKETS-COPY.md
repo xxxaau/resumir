@@ -45,7 +45,7 @@ Resumeix articles, vídeos de YouTube, fils i PDFs al panell lateral del navegad
 
 PRIVAT PER DISSENY
 
-Sense servidor propi, telemetria, compte ni anuncis. La clau es queda al teu navegador i el text només va a Google Gemini quan demanes un resum. Codi obert (MPL-2.0).
+Sense servidor propi, telemetria, compte ni anuncis. La clau es queda al teu navegador i el text només va a Google Gemini quan ho demanes. Codi obert (MPL-2.0).
 
 COM COMENÇAR
 
@@ -77,7 +77,8 @@ Resumir necessita aquests permisos per funcionar:
    Per llegir el contingut de la pàgina que demanes resumir — i pot ser
    qualsevol pàgina. Es concedeix a la instal·lació perquè el resum
    funcioni sense un avís de permís a cada lloc. El contingut es llegeix
-   NOMÉS quan cliques «Resumir» i s'envia NOMÉS a l'API de Google Gemini.
+   NOMÉS quan ho demanes (resum, mapa, targetes…) i s'envia NOMÉS a l'API
+   de Google Gemini.
 
 🔹 activeTab
    Per identificar la pestanya que vols resumir (URL i títol)

@@ -34,9 +34,11 @@ Tractaré el report amb confidencialitat i faré un esforç per abordar-lo ràpi
 
 ### Connexions de xarxa
 
-- **Úniques connexions permeses:**
-  - `https://generativelanguage.googleapis.com` (Gemini API)
-  - `https://*` (article fetch per a Hacker News — opcional, user-triggered; també PDFs remots HTTPS — vegeu secció PDF)
+- **Úniques connexions que fa l'extensió** (sempre per una acció de l'usuari):
+  - `https://generativelanguage.googleapis.com` (Gemini API): generació (`sidebar/api.js`), comprovació de la clau (`shared/api-key.js`) i llista de models (`options/settings-models.js`). La clau va a la capçalera `x-goog-api-key`.
+  - Hacker News: en resumir un fil (`/item`) amb enllaç extern, es descarrega l'article enllaçat sense credencials (`sidebar/content.js`; proteccions SSRF a sota).
+  - PDF remots HTTPS: GET del PDF de la pestanya sense credencials, i una petició HEAD a la URL https de la pestanya (sense extensió `.pdf`) per llegir-ne el `Content-Type` (`sidebar/pdf-extract.js`) — vegeu secció PDF.
+  - YouTube: subtítols i transcripció. Des del panell, GET de la URL de subtítols que dona el reproductor (host restringit a `youtube.com` / `googleapis.com`); des de la pàgina (`world: "MAIN"`), les mateixes peticions que fa el reproductor a `youtube.com` (timedtext i `/youtubei/v1/get_transcript`) amb la sessió del navegador.
   - Obsidian: no és una connexió de xarxa — s'obre l'URI local `obsidian://`
 
 - **Proteccions SSRF (enllaç d'article de Hacker News):** només `https:` i sense port explícit; es rebutgen les IP literals (IPv4 i IPv6), els hosts sense punt (`localhost`, `metadata`…) i els sufixos de xarxa local (`.localhost`, `.local`, `.internal`, `.lan`, `.localdomain`, `.intranet`, `.home.arpa`). La URL final després de les redireccions es torna a validar amb la mateixa regla.
@@ -73,6 +75,3 @@ Les contribucions que modifiquen `sidebar/api.js`, `sidebar/content.js`, `sideba
 Veure `VENDORS.md` (arrel del repo) per a la llista de dependències
 vendoritzades i llicències.
 
----
-
-**Última actualització:** 2026-10-14

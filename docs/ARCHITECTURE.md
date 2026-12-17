@@ -1,7 +1,5 @@
 # Architecture Overview
 
-**Document Version**: 1.2  
-**Last Updated**: 2026-10-14  
 **Audience**: Core developers, maintainers, security auditors  
 
 ---
@@ -188,6 +186,12 @@ Sidebar reacts via storage.onChanged (no background messaging)
 - **Auth**: API key (user-provided)
 - **Usage**: Text summarization only
 - **Privacy**: Requests originate from user's browser; Gemini may log requests per Google's privacy policy
+- Same host also serves the API-key check (`shared/api-key.js`) and the model list (`options/settings-models.js`)
+
+### Other network requests (all user-triggered, from the browser)
+- **Hacker News**: the linked article of an `/item` thread, without credentials, with SSRF guards (`sidebar/content.js`)
+- **Remote PDFs**: GET of the tab's PDF, plus a HEAD probe on https URLs without `.pdf` to read `Content-Type` (`sidebar/pdf-extract.js`)
+- **YouTube**: captions/transcript — from the sidebar (caption URL given by the player, host restricted to `youtube.com`/`googleapis.com`) and from the page (`world: "MAIN"`, timedtext and `/youtubei/v1/get_transcript` with the browser session)
 
 ### Browser Messaging API
 - The background script sends context-menu/shortcut triggers to the sidebar (`runtime.sendMessage`)
@@ -206,7 +210,7 @@ See [`SECURITY.md`](./SECURITY.md) for detailed analysis.
 **Key Points**:
 - API key stored locally, not transmitted to any server (except Gemini)
 - Page text is wrapped in `<UNTRUSTED_CONTENT>` to mitigate prompt injection
-- CSP: `script-src 'self'`; `connect-src` allows Gemini and `https:` (remote PDFs, linked HN articles)
+- CSP: `script-src 'self'`; `connect-src` allows Gemini and `https:` (remote PDFs, linked HN articles, YouTube captions)
 - No third-party analytics or tracking
 
 ---
@@ -243,5 +247,4 @@ See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for details.
 
 ---
 
-**Owner**: Sergi Xaudiera  
-**Last Updated**: 2026-10-14
+**Owner**: Sergi Xaudiera

@@ -67,7 +67,8 @@ Obre-la amb l'engranatge (⚙️) de la barra lateral:
 
 **Privadesa:** la clau i l'historial es queden en aquest ordinador. Les
 preferències es poden sincronitzar amb el teu navegador. El text de la pàgina i les
-instruccions només van a Google Gemini quan demanes un resum. Resumir no té cap
+instruccions només van a Google Gemini quan demanes un resum o una altra acció
+(mapa, targetes, aprofundir…). Resumir no té cap
 servidor propi ni telemetria.
 
 ---

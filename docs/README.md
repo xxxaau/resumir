@@ -37,8 +37,8 @@ L'inventari complet amb categories i fonts de veritat és a
 ### Registres i backlog
 **BACKLOG.md** (idees pendents, no històric) · **CHANGELOG.md** (canvis
   publicats) · **LEARNINGS.md** (lliçons tècniques sessió a sessió, amb
-  taula de continguts al capdamunt) · **VALIDACIO-2.7.3.md** (registre de
-  canvis i checklist per validar la propera versió)
+  taula de continguts al capdamunt) · **VALIDACIO-2.7.3.md** (registre
+  històric de la validació de la 2.7.3)
 
 ---
 
@@ -63,7 +63,3 @@ L'inventari complet amb categories i fonts de veritat és a
   a la comanda/fitxer que els genera. Vegeu "Valors que es desactualitzen
   sols" a [`DOCS-INDEX.md`](./DOCS-INDEX.md).
 - **Cap doc es shippa** als paquets: `docs/` queda fora dels ZIPs de l'extensió
-
----
-
-**Last Updated**: 2026-08-09

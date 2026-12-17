@@ -79,7 +79,8 @@ Quan canviïs el codi, actualitza el doc viu corresponent:
 | **Plugins / modes de resum** | `shared/defaults.js`, `shared/content-types.js`, `options/settings.html`, `sidebar/sidebar.js` (`CONFIG_KEYS`) | `user-guide/PLUGINS.md`, `CREAR-PLUGIN.md`, README |
 | **Models i preus** | `shared/models.js` (`CURATED_MODELS`, `DEFAULT_MODEL_ID`) | cap doc dedicat avui (vegeu nota a sota) |
 | **Vendors i llicències** | `scripts/verify-vendor.mjs`, fitxers vendoritzats | `VENDORS.md` |
-| **Permisos** | `manifest.base.json` (+ patches) | `SECURITY.md`, `PRIVACY_POLICY.md`, README |
+| **Permisos** | `manifest.base.json` (+ patches) | `SECURITY.md`, `PRIVACY_POLICY.md`, README, web (`web/src/*.njk`), `MARKETS-COPY.md` |
+| **Destinacions de xarxa** | `sidebar/api.js`, `sidebar/content.js`, `sidebar/pdf-extract.js`, `shared/api-key.js`, `options/settings-models.js` | `PRIVACY_POLICY.md`, `SECURITY.md`, `ARCHITECTURE.md`, README, web (`web/src/pmf.njk`, `index.njk`), `MARKETS-COPY.md` |
 | **Extracció de contingut** | `sidebar/content.js` | `SECURITY.md`, `COMUNICACIO.md`, README |
 | **Copy / to de marca** | — (decisió de producte) | `COMUNICACIO.md` (font) → README, `listing-texts.md`, `MARKETS-COPY.md` |
 | **Convencions de procés (commits, mode DEV, gestió de docs)** | — (decisió de flux de treball) | `CLAUDE.md` |
