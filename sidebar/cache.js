@@ -30,11 +30,18 @@ function _keyToType(key) {
     return "summary";
 }
 
-// Cua que serialitza les operacions que llegeixen-modifiquen-escriuen l'índex: sense ella, dos
+// Serialitza les operacions que llegeixen-modifiquen-escriuen l'índex: sense això, dos
 // desats/esborrats simultanis llegeixen el mateix índex i l'últim a escriure trepitja l'altre
 // (una entrada quedava fora de l'índex i no sortia a l'historial ni es netejava mai).
+// navigator.locks serialitza també entre pàgines (dues barres laterals, una per finestra);
+// la cua cobreix els entorns que no l'implementen (Node). Cap tasca bloquejada no en crida
+// una altra de bloquejada: amb Web Locks seria un interbloqueig.
 let _cacheIndexQueue = Promise.resolve();
+const CACHE_INDEX_LOCK_NAME = "resumir-summary-cache";
 function withCacheIndexLock(task) {
+    if (typeof navigator !== "undefined" && navigator.locks && typeof navigator.locks.request === "function") {
+        return navigator.locks.request(CACHE_INDEX_LOCK_NAME, () => task());
+    }
     const run = _cacheIndexQueue.then(task, task);
     _cacheIndexQueue = run.catch(() => {});
     return run;
