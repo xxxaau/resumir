@@ -153,10 +153,16 @@ npm audit --omit=dev
 git status                                    # nothing to commit
 git show v$(node -p "require('./package.json').version"):manifest.json | grep '"version"'
 # Expected: la versió NOVA. Si surt l'antiga, el hook 'version' no ha
-# funcionat — mou el tag: git tag -fa vX.Y.Z HEAD && push --force del tag.
+# funcionat (vegeu «Errors Comuns»). Si el tag encara NO s'ha pujat, corregeix
+# i mou-lo (git tag -fa vX.Y.Z HEAD). Si ja s'ha pujat, NO el moguis ni facis
+# push --force: publica una versió patch nova.
 ```
 
 ### Fase 4: Push a GitHub (5 min)
+
+> ⚠️ **No pugis el tag sense confirmació explícita de l'usuari en aquell moment**
+> (`CLAUDE.md`): dispara `release.yml` i publica la GitHub Release. L'aprovació
+> d'una release no s'estén a la següent.
 
 ```bash
 # Push commits + tags
@@ -234,7 +240,7 @@ git merge hotfix/critical-bug
 # 5. Bump PATCH version (versió explícita, la mateixa que la capçalera del CHANGELOG)
 npm version X.Y.Z -m "chore: release v%s"
 
-# 6. Build + submit (repetir Fase 2-6)
+# 6. Build + submit (repetir Fase 2-5)
 ```
 
 ---
@@ -244,11 +250,12 @@ npm version X.Y.Z -m "chore: release v%s"
 ### "manifest.json és vell (versió 2.2.4 quan package.json és 2.3.0)"
 
 **Causa:** el hook `version` no va executar-se  
-**Solució:**
+**Solució** (només si el tag encara **no** s'ha pujat; si ja s'ha pujat, publica una patch nova):
 ```bash
-npm run manifests:gen  # Regenerate manifests
-git add manifest.json manifest.chromium.json
-git commit -m "chore: Sync manifests after version bump"
+npm run version:sync   # copia la versió de package.json a manifest.base.json i regenera els manifests
+git add manifest.base.json manifest.json manifest.chromium.json
+git commit -m "chore: sincronitza manifests amb la versió"
+git tag -fa vX.Y.Z -m "chore: release vX.Y.Z" HEAD   # el tag ha d'apuntar al commit corregit
 ```
 
 ### "AMO rebutja ZIP: 'manifest.json missing'"
@@ -283,6 +290,7 @@ DURING RELEASE:
 [ ] npm version X.Y.Z -m "chore: release v%s" (el hook `version` sincronitza manifests + «Sobre l'extensió»)
 [ ] npm run build → 2 ZIPs < 4 MB
 [ ] npm run prerelease → tots els checks ✅
+[ ] Confirmació explícita de l'usuari per pujar el tag (CLAUDE.md)
 [ ] git push origin main && git push origin vX.Y.Z (el tag ha de coincidir amb la versió; release.yml ho comprova)
 
 POST-RELEASE:
@@ -300,9 +308,3 @@ POST-RELEASE:
 - **Issues:** [github.com/xxxaau/resumir/issues](https://github.com/xxxaau/resumir/issues)
 - **Author:** [sergi@xaudiera.xyz](mailto:sergi@xaudiera.xyz)
 - **AMO Help:** [support.mozilla.org](https://support.mozilla.org)
-
----
-
-**Última actualització:** 14 d'octubre de 2026  
-**Versió:** 1.1  
-**Status:** ✅ Production Ready

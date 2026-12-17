@@ -19,9 +19,10 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
 **Baixa** (< 1 h, un fitxer), **Mitjana** (diversos fitxers o cal provar en un navegador),
 **Alta** (decisió de disseny o risc de regressió). Ordre = prioritat suggerida.
 
-- **Provar amb crides reals els models nous** — **Baixa.** Gemma 4 amb un resum real (qualitat, límit
-  gratuït), i `gemini-4-carbon/neon` i `3.8/3.6-flash` (només se n'ha comprovat l'existència a
-  la doc). Ajustar `rpd` i `contextWindow` de `shared/models.js` amb els valors reals.
+- **Provar amb resums reals els models nous** — **Baixa.** Els IDs ja es van verificar amb l'API real
+  (`VALIDACIO-2.7.3.md`); falta un resum de debò amb Gemma 4 (qualitat, límit gratuït) i amb
+  `gemini-4-carbon/neon` i `3.8/3.6-flash`, i ajustar `rpd` i `contextWindow` de `shared/models.js`
+  amb els valors reals.
 
 ---
 

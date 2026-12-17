@@ -161,7 +161,7 @@ npm run build
 # Carpetes dev (DEV: nom «(DEV)», gecko.id i icones de dev): build_firefox_dev/ i build_chromium_dev/
 npm run dev            # totes dues (o dev:firefox / dev:chromium)
 
-# Verificació completa pre-release (lint + tests + manifests)
+# Verificació pre-release (manifests, greps de seguretat, tests, audit, models i ZIPs; el lint és a `npm run check`)
 npm run prerelease
 
 # Deixar els fitxers versionats en mode producció (normalment ja ho són)
