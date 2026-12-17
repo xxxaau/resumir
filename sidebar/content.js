@@ -11,6 +11,9 @@
 // Els límits reals són a pdf-extract.js (500 pàgines, 2 M de caràcters).
 // Límit del fitxer sencer, abans de passar-lo a pdf.js (100 MB).
 const MAX_PDF_DOWNLOAD_BYTES = 100 * 1024 * 1024;
+// Temps màxim per descarregar un PDF remot (resposta + cos): un servidor que no respon no pot
+// deixar el resum carregant per sempre. 100 MB en 2 min demana ~7 Mbps.
+const PDF_FETCH_TIMEOUT_MS = 120_000;
 
 const PDF_ERROR_MESSAGES = {
     PASSWORD: "[PDF-010] PDF protegit amb contrasenya. No es pot resumir.",
@@ -20,6 +23,7 @@ const PDF_ERROR_MESSAGES = {
     TOO_BIG_FILE: "[PDF-017] El PDF és massa gran: el límit són 100 MB.",
     TIMEOUT: "[PDF-014] S'ha esgotat el temps en extreure el PDF. Prova amb un fitxer més petit.",
     FETCH_FAILED: "[PDF-015] No s'ha pogut descarregar el PDF.",
+    FETCH_TIMEOUT: "[PDF-018] El servidor del PDF no respon (s'ha esgotat el temps de descàrrega).",
     NON_HTTPS: "[PDF-016] PDFs locals i HTTP no es poden descarregar directament. Usa el botó 'Triar un PDF de l'ordinador' de la barra lateral.",
 };
 
@@ -238,7 +242,7 @@ async function getPageContent(options = {}) {
             console.debug("[PDF] Fetch directe...");
             let buffer;
             try {
-                const resp = await fetch(tabUrl, { credentials: "omit" });
+                const resp = await fetch(tabUrl, { credentials: "omit", signal: AbortSignal.timeout(PDF_FETCH_TIMEOUT_MS) });
                 if (!resp.ok) {
                     throw Object.assign(
                         new Error(`HTTP ${resp.status} descarregant el PDF`),
@@ -261,6 +265,10 @@ async function getPageContent(options = {}) {
                 }
             } catch (fetchErr) {
                 if (fetchErr?.code === "TOO_BIG_FILE") throw fetchErr;
+                // Temps esgotat: reintentar seria una segona espera igual de llarga.
+                if (fetchErr?.name === "TimeoutError") {
+                    throw Object.assign(new Error("Temps esgotat descarregant el PDF"), { code: "FETCH_TIMEOUT" });
+                }
                 // Intent 2: demanar permís d'amplitud total (<all_urls>) i
                 // reintentar el fetch directe. A Firefox, amb host_permissions,
                 // el fetch() des del sidebar NO té restriccions CORS.
@@ -275,7 +283,14 @@ async function getPageContent(options = {}) {
                         });
                         if (granted) {
                             console.debug("[PDF] Permís <all_urls> concedit, reintentant fetch...");
-                            const resp2 = await fetch(tabUrl, { credentials: "omit" });
+                            const resp2 = await fetch(tabUrl, { credentials: "omit", signal: AbortSignal.timeout(PDF_FETCH_TIMEOUT_MS) });
+                            const declared2 = Number(resp2.headers?.get?.("content-length"));
+                            if (resp2.ok && Number.isFinite(declared2) && declared2 > MAX_PDF_DOWNLOAD_BYTES) {
+                                throw Object.assign(
+                                    new Error(`PDF massa gran (${Math.round(declared2 / 1024 / 1024)} MB)`),
+                                    { code: "TOO_BIG_FILE" }
+                                );
+                            }
                             if (resp2.ok) {
                                 buffer = await resp2.arrayBuffer();
                                 console.debug("[PDF] Fetch amb permís OK, bytes:", buffer.byteLength);
@@ -284,6 +299,10 @@ async function getPageContent(options = {}) {
                             console.debug("[PDF] Permís <all_urls> denegat per l'usuari");
                         }
                     } catch (permErr) {
+                        if (permErr?.code === "TOO_BIG_FILE") throw permErr;
+                        if (permErr?.name === "TimeoutError") {
+                            throw Object.assign(new Error("Temps esgotat descarregant el PDF"), { code: "FETCH_TIMEOUT" });
+                        }
                         console.debug("[PDF] No es pot demanar permís (sense gest):", permErr?.message);
                     }
                 }

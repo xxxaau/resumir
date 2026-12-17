@@ -724,3 +724,56 @@ test("getPageContent({cheap}) - un PDF no es descarrega ni es parseja", async ()
         global.extractPdfText = prevExtractPdfText;
     }
 });
+
+// ---------------------------------------------------------------------------
+// Regressió: el fetch del PDF remot no tenia temps d'espera (un servidor que no
+// respon deixava el resum carregant per sempre) i el reintent no mirava la mida.
+// ---------------------------------------------------------------------------
+
+async function withPdfTab(fetchImpl, fn) {
+    const pdfTab = { id: 3, url: "https://example.com/paper.pdf", title: "Paper" };
+    const prev = { fetch: global.fetch, isPdfUrl: global.isPdfUrl, extract: global.extractPdfText, timeout: AbortSignal.timeout };
+    global.isPdfUrl = (u) => /\.pdf($|[?#])/i.test(u);
+    global.extractPdfText = async () => ({ text: "PDF text", pageCount: 1 });
+    global.fetch = fetchImpl;
+    // Temps d'espera curt per al test (el real és de minuts).
+    AbortSignal.timeout = () => prev.timeout.call(AbortSignal, 20);
+    global.ext = makeExt({ tabs: [pdfTab], permissionGranted: true });
+    // El temporitzador d'AbortSignal.timeout de Node no manté viu el bucle d'esdeveniments.
+    // Un de sol i acotat: sense el fix, el test falla en uns segons en lloc de penjar-se.
+    const keepAlive = setTimeout(() => {}, 2500);
+    try { await fn(); } finally {
+        clearTimeout(keepAlive);
+        global.fetch = prev.fetch; global.isPdfUrl = prev.isPdfUrl;
+        global.extractPdfText = prev.extract; AbortSignal.timeout = prev.timeout;
+    }
+}
+
+test("getPageContent - PDF remot que no respon: error de temps esgotat, no espera per sempre", { timeout: 3000 }, async () => {
+    let calls = 0;
+    const hang = (url, opts) => new Promise((_, reject) => {
+        calls++;
+        opts?.signal?.addEventListener("abort", () => reject(opts.signal.reason));
+    });
+    await withPdfTab(hang, async () => {
+        await assert.rejects(getPageContent(), /\[PDF-018\]/);
+        assert.equal(calls, 1, "en esgotar-se el temps no s'ha de tornar a provar (seria una segona espera)");
+    });
+});
+
+test("getPageContent - reintent del PDF amb Content-Length massa gran: no es baixa", { timeout: 3000 }, async () => {
+    let calls = 0, bodyRead = false;
+    const fetchImpl = async () => {
+        calls++;
+        if (calls === 1) throw new TypeError("NetworkError (CORS)");
+        return {
+            ok: true,
+            headers: { get: (h) => (h.toLowerCase() === "content-length" ? String(200 * 1024 * 1024) : null) },
+            arrayBuffer: async () => { bodyRead = true; return new ArrayBuffer(8); },
+        };
+    };
+    await withPdfTab(fetchImpl, async () => {
+        await assert.rejects(getPageContent(), /\[PDF-017\]/);
+        assert.equal(bodyRead, false, "no s'ha de llegir el cos d'un PDF que ja declara més de 100 MB");
+    });
+});
