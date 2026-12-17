@@ -1,21 +1,50 @@
 name: Release
 
+# Un tag vX.Y.Z (que ha de ser a main) construeix i publica la GitHub Release.
+# `workflow_dispatch` és un assaig: fa tot el build i les comprovacions però
+# NO publica (el job `publish` només corre amb un push de tag).
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+
+# Per defecte cap permís; cada job demana només el que necessita.
+permissions: {}
 
 jobs:
-  build-and-release:
-    name: Build i publicar release
+  build:
+    name: Build i comprovacions
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # Sense token desat a .git/config: els scripts d'install (npm ci, npx)
+          # no el tenen a l'abast. Historial complet per comprovar que és a main.
+          persist-credentials: false
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v5
+      - name: Tag (o versió, en un assaig)
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v$(node -p "require('./package.json').version")"
+          fi
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "Tag: ${TAG}"
+
+      - name: El commit és a main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main; then
+            echo "El commit ${GITHUB_SHA} no és a main: puja main abans del tag." >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 22
           cache: npm
@@ -26,10 +55,13 @@ jobs:
       - name: Comprovar que el tag coincideix amb la versió
         run: |
           V=$(node -p "require('./package.json').version")
-          if [ "${GITHUB_REF_NAME}" != "v${V}" ]; then
-            echo "El tag ${GITHUB_REF_NAME} no coincideix amb la versió de package.json (v${V})" >&2
+          if [ "${TAG}" != "v${V}" ]; then
+            echo "El tag ${TAG} no coincideix amb la versió de package.json (v${V})" >&2
             exit 1
           fi
+
+      - name: Lint (ESLint)
+        run: npm run lint
 
       - name: Build Firefox i Chromium ZIPs
         run: node scripts/build.mjs all
@@ -43,7 +75,7 @@ jobs:
       - name: web-ext lint (paquet Firefox real, el que es puja a AMO)
         run: |
           mkdir -p build/lint-firefox
-          unzip -q "build/resumir-contingut-${GITHUB_REF_NAME}-firefox.zip" -d build/lint-firefox
+          unzip -q "build/resumir-contingut-${TAG}-firefox.zip" -d build/lint-firefox
           npx --yes web-ext@10.7.0 lint --source-dir build/lint-firefox
 
       - name: ZIP del codi font (AMO el demana a cada pujada)
@@ -71,13 +103,42 @@ jobs:
           EOF
             node scripts/release-notes.mjs --out build/novetats.md
             cat build/novetats.md
-          } | sed -e "s/vX.Y.Z/${GITHUB_REF_NAME}/" > build/release-body.md
+          } | sed -e "s/vX.Y.Z/${TAG}/" > build/release-body.md
           cat build/novetats.md
 
+      - name: Desar els fitxers de la release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-files
+          path: |
+            build/resumir-contingut-*.zip
+            build/resumir-source-*.zip
+            build/release-body.md
+          if-no-files-found: error
+          # Si l'aprovació de l'environment triga més, torna a córrer tots els jobs.
+          retention-days: 7
+
+  publish:
+    name: Publicar GitHub Release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+
+    steps:
+      - name: Recuperar els fitxers del build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-files
+          path: build
+
       - name: Crear GitHub Release amb els ZIPs
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
         with:
           files: |
             build/resumir-contingut-*.zip
             build/resumir-source-*.zip
           body_path: build/release-body.md
+          fail_on_unmatched_files: true
