@@ -112,3 +112,12 @@ test("visor PDF - capa de text amb l'API de pdf.js 6 i les variables d'escala al
     assert.equal(opts.useWasm, false);
     assert.equal(opts.wasmUrl, "vendor/wasm/");
 });
+
+test("visor PDF - la capa de text té les regles de rotació de pdf.js 6 (pàgines amb /Rotate)", () => {
+    // TextLayer posa data-main-rotation al contenidor i el dimensiona sense girar: sense aquestes
+    // regles, el text d'una pàgina girada queda lluny de la lletra dibuixada.
+    const html = readFileSync(resolve(SIDEBAR, "pdf-viewer.html"), "utf8");
+    assert.match(html, /\[data-main-rotation="90"\]\s*\{\s*transform:\s*rotate\(90deg\) translateY\(-100%\)/);
+    assert.match(html, /\[data-main-rotation="180"\]\s*\{\s*transform:\s*rotate\(180deg\) translate\(-100%, -100%\)/);
+    assert.match(html, /\[data-main-rotation="270"\]\s*\{\s*transform:\s*rotate\(270deg\) translateX\(-100%\)/);
+});

@@ -27,6 +27,10 @@
       .textLayer > :not(.markedContent), .textLayer .markedContent span:not(.markedContent) { z-index: 1; --font-height: 0; font-size: calc(var(--text-scale-factor) * var(--font-height)); --scale-x: 1; --rotate: 0deg; transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
       .textLayer .markedContent { display: contents; }
       .textLayer ::selection { background: rgba(0, 100, 255, 0.4); }
+      /* Pàgines amb /Rotate: TextLayer posa data-main-rotation i dimensiona la capa sense girar. */
+      [data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+      [data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+      [data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
       #footer { display: flex; align-items: center; justify-content: center; padding: 8px 16px; background: #16213e; border-top: 1px solid #0f3460; gap: 12px; flex-shrink: 0; flex-wrap: wrap; }
       #footer button { background: #0f3460; border: none; color: #e0e0e0; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 14px; min-width: 36px; }
       #footer button:hover { background: #1a5276; }
