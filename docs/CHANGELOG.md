@@ -29,6 +29,7 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
   redirigeix a Gemini 4 Carbon, que té el mateix preu.
 - **Configuració → Dades:** la taula de privadesa diu que el text també s'envia a Gemini quan demanes
   un mapa, targetes o un aprofundiment, no només un resum. (minor)
+- **(dev)** Hacker News: l'enllaç de l'article llegit de la pàgina només s'obre si és http(s).
 - **(dev)** Publicació més segura: `release.yml` construeix sense permís d'escriptura i publica en
   un job a part; accions de GitHub fixades per SHA, Dependabot i dependències de dev actualitzades.
 - **(dev)** El control de seguretat de `?key=` només accepta la crida concreta de YouTube, no qualsevol

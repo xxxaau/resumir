@@ -1495,6 +1495,28 @@ test("cites clicables - a Hacker News, una cita de l'article enllaçat obre l'ar
     } finally { h.close(); }
 });
 
+test("cites clicables - a Hacker News, un enllaç d'article que no és http(s) no s'obre", async () => {
+    const hn = "https://news.ycombinator.com/item?id=123";
+    const quote = "Una frase de l'article enllaçat que no surt als comentaris de Hacker News.";
+    const h = await loadSidebar({
+        local: { apiKey: "AIza_test" },
+        tabs: [{ id: 1, url: hn, title: "HN", active: true }],
+        pageText: "Title: x\n\nARTICLE:\n" + quote + " " + "Més text. ".repeat(30),
+        modelReply: `Resum.\n\n### Cites\n- «${quote}»`,
+    });
+    try {
+        h.document.getElementById("summarizeBtn").click();
+        await h.flush(30);
+        const created = [];
+        h.window.chrome.tabs.create = async (o) => { created.push(o); return {}; };
+        let n = 0;
+        h.window.chrome.scripting.executeScript = async () => (++n === 1 ? [{ result: { found: false } }] : [{ result: "javascript:alert(1)" }]);
+        h.document.querySelector("#content a.quote-jump").click();
+        await h.flush(10);
+        assert.equal(created.length, 0, "un href javascript: de la pàgina no s'ha d'obrir");
+    } finally { h.close(); }
+});
+
 test("YouTube - el resum demana la secció «Cites» amb marca de temps, també amb transcripció automàtica", async () => {
     const url = "https://www.youtube.com/watch?v=abc123XYZ_0";
     const h = await loadSidebar({

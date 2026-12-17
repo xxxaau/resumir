@@ -207,10 +207,10 @@ async function getPageContent(options = {}) {
     //  - Primer intent: fetch directe des del sidebar (moz-extension://).
     //    Requereix que la CSP de l'extensió permeti `connect-src https:`.
     //  - Si el directe falla per CORS (el servidor no envia ACAO), demanem
-    //    el permís opcional `<all_urls>` a l'usuari. A Firefox/Chromium,
-    //    amb host_permissions, el fetch() des de l'extensió NO té
-    //    restriccions CORS. El permís es demana sota gest d'usuari
-    //    (clic a "Resum" o obertura del sidebar), no a l'instal·lació.
+    //    `<all_urls>` i reintentem. És als host_permissions del manifest (es
+    //    concedeix a la instal·lació), però a Firefox l'usuari el pot retirar:
+    //    llavors es torna a demanar aquí, sota gest d'usuari. Amb
+    //    host_permissions, el fetch() des de l'extensió NO té restriccions CORS.
     //  - Per a PDFs `file://` i `http://`, el fetch directe NO és possible
     //    (la CSP només permet `https:` per principi de mínim privilegi).
     //    L'usuari els resumeix amb el botó "Selecciona PDF local" del sidebar
@@ -272,8 +272,8 @@ async function getPageContent(options = {}) {
                 // Intent 2: demanar permís d'amplitud total (<all_urls>) i
                 // reintentar el fetch directe. A Firefox, amb host_permissions,
                 // el fetch() des del sidebar NO té restriccions CORS.
-                // El permís es demana ara (amb gest d'usuari) en lloc de
-                // a l'instal·lació (on falla per manca de gest).
+                // Normalment ja està concedit (host_permissions); si l'usuari
+                // l'ha retirat (Firefox), es demana ara, amb gest d'usuari.
                 if (tabUrl && tabUrl.startsWith("https://")) {
                     console.debug("[PDF] Fetch directe ha fallat, demanant permís <all_urls>...");
                     try {

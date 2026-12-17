@@ -684,7 +684,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     func: () => { const a = document.querySelector(".titleline a"); return a ? a.href : null; },
                 });
                 const articleUrl = art && art[0] && art[0].result;
-                if (articleUrl && !/ycombinator\.com/i.test(articleUrl)) {
+                // L'href ve de la pàgina: només s'obre si és http(s), com els enllaços del resum.
+                if (articleUrl && /^https?:\/\//i.test(articleUrl) && !/ycombinator\.com/i.test(articleUrl)) {
                     await ext.tabs.create({ url: textFragmentUrl(articleUrl, link.dataset.quote) });
                     showModelNotice("Aquesta cita és de l'article enllaçat: s'ha obert en una pestanya nova.");
                     return;
