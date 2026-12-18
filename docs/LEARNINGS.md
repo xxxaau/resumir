@@ -7,7 +7,7 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 
 ## Índex
 
-- Dependències: registre corporatiu al lockfile, ESLint 10 i esbuild 0.28 amb ZIPs idèntics — Sessió 2026-12-18
+- Dependències (lockfile, ESLint 10, esbuild amb ZIPs idèntics) i repàs de tota la documentació — Sessió 2026-12-18
 - Auditoria sencera: `audit fix` i pins exactes, timers de Node, locks entre pàgines i CI amb mínim privilegi — Sessió 2026-12-17
 - Línia de base de rendiment: on es perd el temps de debò (obertura, resum, PDF) — Sessió 2026-12-15
 - Backlog de la 2.7.4: 11 errors enxampats per la revisió d'Opus (tests, privadesa, layout, procés) — Sessió 2026-12-10
@@ -49,6 +49,21 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
    el CI petava per ERESOLVE. Ara hi ha un grup `eslint` (només majors) a `dependabot.yml`. ESLint 10 accepta
    `--ext` i `--no-warn-ignored`, i la regla nova `preserve-caught-error` demana `{ cause }` en tornar a
    llançar dins d'un `catch`.
+5. **Les instruccions d'actualitzar a Chromium perdien les dades.** Sense `"key"` al manifest, l'ID d'una
+   extensió desempaquetada surt de la ruta de la carpeta: «repeteix els passos amb el ZIP nou» (i
+   l'«Extreu-ho tot» de Windows, que proposa una carpeta nova) dona un ID nou i un storage buit. Ara les cinc
+   superfícies (README, web, GUIA-INICI, MARKETS-COPY i el cos de la GitHub Release a `release.yml`) diuen
+   el mateix: carpeta fixa, la mateixa en actualitzar, i tornar a carregar. *Regla:* un text d'instal·lació
+   es canvia a totes cinc alhora (`grep -rn "chrome://extensions"`).
+6. **Repàs de docs: tres auditories en paral·lel per àmbit** (tècnic, seguretat/release, superfícies d'usuari)
+   contra el codi, i després pla consolidat → Opus → execució. Van sortir ~30 frases falses o desfasades, de
+   les quals les més greus (backup que no copiava dades, «Validació científica» que prometia fonts externes,
+   checklist sense el ZIP de codi font) eren d'abans de la 2.7.3: un doc «viu» que ningú contrasta amb el
+   codi es desfasa encara que no es toqui.
+7. **Per comprovar textos de la configuració amb Playwright, `textContent`, no `innerText`:** les pestanyes
+   amagades no surten a `innerText` i la prova falla en fals.
+8. **Les línies `(minor)` i la secció `[Pendent de publicar]` no surten mai a «Sobre l'extensió»**
+   (`changelog-lib.mjs` salta capçaleres sense data): no té sentit comprovar-les en viu abans del bump.
 
 ---
 
