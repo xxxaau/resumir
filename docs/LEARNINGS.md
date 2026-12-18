@@ -7,6 +7,7 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 
 ## Índex
 
+- Dependències: registre corporatiu al lockfile, ESLint 10 i esbuild 0.28 amb ZIPs idèntics — Sessió 2026-12-18
 - Auditoria sencera: `audit fix` i pins exactes, timers de Node, locks entre pàgines i CI amb mínim privilegi — Sessió 2026-12-17
 - Línia de base de rendiment: on es perd el temps de debò (obertura, resum, PDF) — Sessió 2026-12-15
 - Backlog de la 2.7.4: 11 errors enxampats per la revisió d'Opus (tests, privadesa, layout, procés) — Sessió 2026-12-10
@@ -27,6 +28,27 @@ d'altres docs (p. ex. `CREAR-PLUGIN.md`).
 - Fix — Sessió 2026-06-10: la "bombolla" dels botons del mapa
 - Aprenentatges — Sessió v2.3.1+ (2026-06-05)
 - Aprenentatges — Sessió v2.2.10 (2026-05-22)
+
+---
+
+# Dependències: registre corporatiu al lockfile, ESLint 10 i esbuild 0.28 — Sessió 2026-12-18
+
+1. **Un `npm install` en una màquina amb registre corporatiu el filtra al `package-lock.json`.** L'npm de la
+   màquina de treball apunta a un mirall privat; en pujar esbuild, tots els `resolved` d'`@esbuild/*` van
+   passar a aquella URL. En un repo públic això filtra infraestructura interna i trenca `npm ci` al CI.
+   *Regla:* després de tocar el lock, `grep -c <host privat> package-lock.json` = 0; instal·la amb
+   `--registry=https://registry.npmjs.org/` o reescriu el prefix i comprova que els `integrity` coincideixen
+   amb els del registre públic. `npm ci` no reescriu el lock.
+2. **Un salt d'esbuild es pot demostrar neutre amb el SHA-256 dels ZIPs.** `make-zip.mjs` fa ZIPs
+   deterministes (data fixa, ordre estable): construir dues vegades sense canvis dona el mateix hash, i
+   0.27.3 → 0.28.2 va donar ZIPs idèntics byte a byte. Primer verifica el determinisme, després compara.
+3. **`npm install` d'un paquet amb `allowScripts` desactualitzat bloqueja el `postinstall`** (avís
+   `install-scripts`). Actualitza `allowScripts` i torna a fer `npm ci`; comprova el binari amb
+   `npx esbuild --version` i un `transformSync`, no amb `require('esbuild').version` (és una constant JS).
+4. **ESLint i `@eslint/*` han de pujar de major junts.** Dependabot va pujar només `@eslint/js` 10 (PR #18) i
+   el CI petava per ERESOLVE. Ara hi ha un grup `eslint` (només majors) a `dependabot.yml`. ESLint 10 accepta
+   `--ext` i `--no-warn-ignored`, i la regla nova `preserve-caught-error` demana `{ cause }` en tornar a
+   llançar dins d'un `catch`.
 
 ---
 
