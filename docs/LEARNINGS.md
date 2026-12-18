@@ -105,6 +105,10 @@ que coincideixen dins de ±10 %); per a xifres actuals, torna a córrer la coman
 - `vendor/pdf.min.js` (368 KB) es carrega a cada obertura. El temps total de script de la pàgina en
   calent és ~6 ms i en la primera execució ~70-80 ms (CDP `ScriptDuration`, tota la pàgina, no només
   pdf.js). Que la diferència vingui de la cache de codi de V8 és una hipòtesi.
+- **Actualització 2026-12-18:** amb pdf.js 6 carregat sota demanda (`00fc56d`), el panell ja no carrega
+  pdf.js en obrir-se: en la primera execució el temps de script baixa de ~70-80 ms a ~20 ms i
+  desapareixen les tasques llargues. L'obertura en calent no empitjora: mesurada el mateix dia, la
+  versió anterior surt igual o més lenta.
 
 ## Lliçons
 
@@ -112,6 +116,9 @@ que coincideixen dins de ±10 %); per a xifres actuals, torna a córrer la coman
   Una millora «×10» de la càrrega no existeix; el marge real és el PDF (pdf.js) i la primera obertura.
 - **A Chrome 156, Resource Timing surt buit per als scripts `chrome-extension://`** de `sidebar.html`:
   per saber-ne el pes, el harness llegeix els `<script>` del build i en mira la mida al disc.
+- **Compara versions el mateix dia, a la mateixa màquina**: el 2026-12-18 l'obertura en calent va
+  sortir ~130 ms (abans ~92 ms) i semblava una regressió; mesurar el codi antic en un worktree en
+  aquell moment va donar 136-174 ms. Era la càrrega de la màquina, no el codi.
 - **Mesurar sobre el build de producció**: el dev no bundleja (`dev-chromium.mjs`) i dona xifres pitjors.
 - **El primer clic i el repetit són camins diferents** (preload lleuger de `sidebar.js` vs extracció
   completa amb HEAD): barrejar-los en una sola mitjana amaga tots dos.
