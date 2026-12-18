@@ -140,7 +140,7 @@
 
         <div class="section" id="privacySection">
           <h2>On són les teves dades</h2>
-          <p class="help-text">Resumir no té servidors propis ni analítica: no rep res de tu. Això és tot el que es desa o es mou.</p>
+          <p class="help-text">Resumir no té servidors propis ni analítica: no rep res de tu. Això és el que es desa i el que s'envia a Google; els detalls de xarxa són a la política de privadesa.</p>
           <table class="privacy-table">
             <caption class="sr-only">On es desa cada dada i si surt del teu navegador</caption>
             <thead>
@@ -404,7 +404,7 @@
             <div class="extension-info">
               <div class="extension-name">Validació científica</div>
               <div class="extension-desc">
-                Contrasta les afirmacions principals amb el consens general i assenyala les que no tenen prou suport. Revisa'n sempre les fonts.
+                Avalua la solidesa de les afirmacions a partir del mateix text (mètode, mostra, salts lògics) i, marcat com a no verificat, del consens general. No consulta fonts externes. Revisa'n sempre les fonts.
               </div>
             </div>
             <div class="extension-actions" data-extension-id="science">
@@ -989,7 +989,8 @@
               <span
                 ><strong>Camps de data:</strong> <code>YYYY</code> any,
                 <code>MM</code> mes, <code>DD</code> dia, <code>HH</code> hora,
-                <code>mm</code> minut, <code>ww</code> setmana ISO. El text
+                <code>mm</code> minut, <code>ww</code> setmana ISO, <code>gggg</code> any de la setmana ISO
+                (fes-lo servir amb <code>ww</code>). El text
                 entre claudàtors, com <code>[Notes/]</code>, es copia tal qual.</span
               >
             </div>
@@ -1144,8 +1145,9 @@
               placeholder="Ets un científic amb àmplia trajectòria acadèmica..."
             ></textarea>
             <div class="help-text">
-              Instruccions que s'enviaran al model per verificar la informació
-              usant evidència científica enllaçada.
+              Instruccions que s'enviaran al model per avaluar la solidesa
+              científica del contingut a partir del mateix text (sense consultar
+              fonts externes).
             </div>
           </div>
           <div class="section-actions">

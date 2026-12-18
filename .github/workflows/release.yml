@@ -97,6 +97,8 @@ jobs:
           3. Obre `chrome://extensions`, activa el «Mode de desenvolupador»
           4. Fes clic a «Carrega extensió desempaquetada» i selecciona la carpeta
 
+          **Per actualitzar-la:** buida la carpeta on la vas descomprimir, descomprimeix-hi el ZIP nou i prem «Torna a carregar» a `chrome://extensions`. No la treguis ni la carreguis des d'una carpeta nova: començaria sense configuració ni historial.
+
           ---
 
           ## Novetats de la versió

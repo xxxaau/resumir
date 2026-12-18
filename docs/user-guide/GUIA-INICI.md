@@ -76,7 +76,7 @@ servidor propi ni telemetria.
 ## Si alguna cosa no va
 
 **«La clau no és vàlida»:** torna-la a copiar sencera, sense espais. Més detall a
-la [guia de la clau](./API-KEY-GOOGLE.md#problemes-habituals).
+la [guia de la clau](./API-KEY-GOOGLE.md), a l'apartat «Problemes habituals».
 
 **No veig la icona:** fixa Resumir a la barra des del botó d'extensions (la peça
 del trencaclosques).

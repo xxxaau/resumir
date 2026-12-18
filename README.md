@@ -39,7 +39,7 @@ No un resum: la comprensió que necessites en cada moment. Amb streaming en temp
 | **Resum** | L'essencial, estructurat i en segons |
 | **Aprofundiment** | El context i els matisos que un resum no dona |
 | **Explica-ho fàcil** | Qualsevol tema en llenguatge planer |
-| **Validació científica** | Afirmacions verificades, fonts avaluades, biaixos detectats |
+| **Validació científica** | Solidesa de les afirmacions, mètode i biaixos, segons el mateix text |
 | **Mapa conceptual** | Visualització interactiva (pan, zoom, plegat de branques, export PNG) amb renderitzador SVG propi |
 
 ## 📚 Coneixement que perdura
@@ -82,7 +82,7 @@ L'extensió **no es publica al Chrome Web Store** (descartat). Per instal·lar-l
 4. Obre `chrome://extensions` i activa el «Mode de desenvolupador»
 5. Fes clic a «Carrega extensió desempaquetada» i selecciona la carpeta
 
-> **Consell:** Després de cada actualització, repeteix el procés amb el nou ZIP. Les dades (clau API, historial, preferències) es conserven.
+> **Per actualitzar-la:** buida la carpeta on la vas descomprimir, descomprimeix-hi el ZIP nou i prem «Torna a carregar» a `chrome://extensions`. **No** la treguis («Elimina») ni la carreguis des d'una carpeta nova: el navegador la tractaria com una extensió nova, sense configuració ni historial. «Dades i privadesa → Exportar la configuració» en salva els ajustos, però no l'historial.
 
 ## Configuració
 

@@ -38,7 +38,7 @@ La jerarquia narrativa és sempre: **què fa** (pipeline) → **per què confiar
 |---|---|---|
 | **📥 Captura universal** | «Si ho pots obrir al navegador, ho pots aprofitar» | Articles (Readability), YouTube (transcripcions amb diverses vies de fallback), Twitter/X (fils), Hacker News (article + comentaris), PDFs remots i locals |
 | **🔍 Cinc lents per entendre** | «No un resum: la comprensió que necessites en cada moment» | Resum · Aprofundiment · Explica-ho fàcil · Validació científica · Mapa conceptual interactiu — amb prompts 100 % personalitzables |
-| **📚 Coneixement que perdura** | «El que entens avui, ho trobes demà» | Export a Obsidian i Markdown, historial, caché instantània, estadístiques d'ús |
+| **📚 Coneixement que perdura** | «El que entens avui, ho trobes demà» | Export a Obsidian i Markdown, targetes Anki, historial, caché instantània, estadístiques d'ús |
 
 **Capa transversal — Confiança radical** (el «per què tu»):
 
@@ -115,7 +115,7 @@ Per evitar que el copy prometi coses que no hi són (o n'ometi):
   remots i locals; escanejats NO suportats — no prometre OCR).
 - Mapa conceptual interactiu: pan/zoom, plegat de branques, pantalla
   completa, export PNG. Renderitzador SVG propi.
-- Lectura biònica configurable (fixació, font, mida, interlineat).
+- Lectura biònica configurable (fixació, font, mida, gruix, interlineat).
 - Cites clicables: «Punts clau» i «Cites» ressalten el passatge a la pàgina
   (no en PDF ni YouTube); `(p. N)` als PDF web i `[m:ss]` als vídeos.
 - Línia de procedència sota el resum (paraules enviades, model, tokens, avís

@@ -32,8 +32,10 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
   cal un PDF.
 - **Models disponibles:** Gemini 4 Argon ja no es suggereix: Google el retira el 15/12/2026 i el
   redirigeix a Gemini 4 Carbon, que té el mateix preu.
-- **Configuració → Dades:** la taula de privadesa diu que el text també s'envia a Gemini quan demanes
+- **Configuració → Dades i privadesa:** la taula de privadesa diu que el text també s'envia a Gemini quan demanes
   un mapa, targetes o un aprofundiment, no només un resum. (minor)
+- **Textos de la configuració més precisos:** la Validació científica avalua el mateix text (no consulta
+  fonts externes) i la llegenda de rutes d'Obsidian explica `gggg` (any de la setmana ISO). (minor)
 - **(dev)** Hacker News: l'enllaç de l'article llegit de la pàgina només s'obre si és http(s).
 - **(dev)** Publicació més segura: `release.yml` construeix sense permís d'escriptura i publica en
   un job a part; accions de GitHub fixades per SHA, Dependabot i dependències de dev actualitzades.

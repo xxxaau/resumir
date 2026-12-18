@@ -41,7 +41,7 @@ Resumeix articles, vídeos de YouTube, fils i PDFs al panell lateral del navegad
 
 • Un resum clar amb punts clau i cites: clica una cita i la pàgina la ressalta en groc.
 • Aprofundiment, explicació fàcil, validació científica i mapa conceptual quan en vols més.
-• Desa'l a Obsidian, copia'l en Markdown o torna-hi des de l'historial.
+• Desa'l a Obsidian, copia'l en Markdown, crea'n targetes Anki o torna-hi des de l'historial.
 
 PRIVAT PER DISSENY
 
@@ -60,7 +60,7 @@ Codi font: https://github.com/xxxaau/resumir
 Fet a Banyoles.
 ```
 
-**Caràcters:** 1040 ✅ (molt per sota dels 3.000)
+**Caràcters:** 1055 ✅ (molt per sota dels 3.000)
 
 ---
 
@@ -106,19 +106,20 @@ de Google Gemini, i només quan tu ho demanes.
 
 ### 5. Nota de versió (What's New)
 
-Per a la **darrera versió publicada** (`npm run release:notes` imprimeix la secció
-completa del CHANGELOG, a punt per enganxar). Ha de coincidir amb «Sobre l'extensió»
-(vegeu `docs/CHANGELOG.md`). Text curt per a AMO (v2.7.3):
+Per a la **darrera versió publicada** o, entre el bump i la pujada, per a la versió que es prepara
+(`npm run release:notes` imprimeix la secció completa del CHANGELOG, a punt per enganxar). Ha de
+coincidir amb les línies per a l'usuari del CHANGELOG (no hi van les `(dev)` ni les `(minor)`).
+Text curt per a AMO (v2.7.4, pendent de publicar):
 
 ```
 Resumir — novetats
 
-• Models actualitzats: Gemini 4, Gemini 3.8 i Gemma 4; el recomanat passa a ser Gemini 3.5 Flash-Lite (els Gemini 2.5 es retiren).
-• Un error de Gemini ara surt com a missatge clar, no com un resum buit, i aturar un resum ja no barreja textos amb el següent.
-• Targetes Anki: «Generar més» i «Afinar» les targetes noves es desen i es tornen a veure en reobrir el panell; no es perd cap targeta.
-• Llocs com vox.com o dropbox.com ja no es resumeixen com si fossin X.
-• Més protecció en els enllaços dels fils de Hacker News, i els PDFs molt grans o lents s'aturen amb un missatge clar.
-• L'estat inicial de la barra surt a dalt, el botó Resumir és sempre el primer i la barra aguanta bé un panell estret.
+• Historial més fiable: si dues finestres acaben un resum alhora, ja no se'n perd cap.
+• El menú contextual i la drecera, amb la barra lateral oberta, funcionen encara que l'emmagatzematge del navegador estigui ple.
+• Privadesa: en actualitzar, s'esborren el títol i la URL que l'historial d'ús antic encara guardava.
+• Targetes Anki: «Generar més» mostra l'error de seguida quan cap altre model no l'arreglaria.
+• Models: Gemini 4 Argon ja no es suggereix (Google el retira i el redirigeix a Gemini 4 Carbon).
+• PDFs: lector actualitzat (pdf.js 6.5), la barra s'obre més lleugera, un servidor que no respon s'atura als 2 minuts amb un missatge clar, i el text de les pàgines girades torna a quadrar.
 ```
 
 ---
@@ -139,7 +140,7 @@ Captura 4 — Configuració:
 "Cinc maneres d'entendre un text, i els prompts són teus"
 
 Captura 5 — Dades i privadesa:
-"Veus on es desa cada dada: res no surt del teu navegador, tret de Gemini"
+"Veus on es desa cada dada: res teu no surt del navegador, tret del que envies a Gemini"
 ```
 
 ---
@@ -169,6 +170,8 @@ L'extensió **no es publica al Chrome Web Store**. Per utilitzar-la a Chrome, Ed
 4. Activa el **Mode de desenvolupador** (interruptor a dalt a la dreta)
 5. Fes clic a **Carrega extensió desempaquetada** i selecciona la carpeta descomprimida
 
+> **Per actualitzar-la:** buida la carpeta on la vas descomprimir, descomprimeix-hi el ZIP nou i prem «Torna a carregar» a `chrome://extensions`. **No** la treguis («Elimina») ni la carreguis des d'una carpeta nova: el navegador la tractaria com una extensió nova, sense configuració ni historial. «Dades i privadesa → Exportar la configuració» en salva els ajustos, però no l'historial.
+
 > **Nota:** En obrir el navegador, de vegades Chrome demana si vols desactivar l'extensió. Fes clic a «Mantén-la activada».
 
 > ⚠️ **Actualització amb permisos nous:** en passar a una versió amb `<all_urls>` requerit, Chrome/Edge desactiven l'extensió fins que re-aprovis els permisos («L'extensió necessita permisos nous»). És el comportament estàndard del navegador; cal explicar-ho a les notes de versió.
@@ -194,6 +197,6 @@ L'extensió **no es publica al Chrome Web Store**. Per utilitzar-la a Chrome, Ed
 
 ---
 
-**Última actualització:** 23 de novembre de 2026
-**Versió:** 4.0 (copy més clar i curt; alineat amb docs/COMUNICACIO.md i «Sobre l'extensió»)
-**Status:** ✅ Alineat amb la v2.7.3
+**Última actualització:** 18 de desembre de 2026
+**Versió:** 4.1 (targetes Anki a la descripció, com actualitzar a Chromium, novetats de la 2.7.4)
+**Status:** preparat per a la v2.7.4 (pendent de publicar)

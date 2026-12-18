@@ -25,7 +25,7 @@ Summarize web pages, YouTube videos and PDFs with Gemini. Private, in your brows
 
 ### Private by design
 
-No server of ours, no telemetry, no account, no ads. Your API key stays in your browser, and page text goes only to Google Gemini when you ask for a summary. Open source (MPL-2.0).
+No server of ours, no telemetry, no account, no ads. Your API key stays in your browser, and page text goes only to Google Gemini when you ask for it (a summary, concept map, flashcards…). Open source (MPL-2.0).
 
 ### Requirements
 
@@ -51,7 +51,7 @@ Summarize and explain the content of the active web page using Google Gemini AI,
 > below reflect this.
 
 ### `<all_urls>` (host permission, granted at install)
-Required to read the content of whichever page the user asks to summarize — which by design can be any page. Content is read only when the user explicitly triggers a summary, is sent only to the Google Gemini API over HTTPS, and is never stored remotely or shared with any other party. Granted at install so summarizing works without a per-site permission prompt.
+Required to read the content of whichever page the user asks to summarize — which by design can be any page. Content is read only when the user explicitly triggers a summary or another action (concept map, flashcards, deep dive…), is sent only to the Google Gemini API over HTTPS, and is never stored remotely or shared with any other party. Granted at install so summarizing works without a per-site permission prompt.
 
 ### `activeTab`
 Required to read the URL and title of the current tab when the user triggers a summary. Without this, the extension cannot identify which page to summarize.
@@ -69,7 +69,7 @@ Required to read the URL and title of the active tab and to detect tab switches 
 Required to display the summary in the browser sidebar without opening a new tab or popup.
 
 ### `contextMenus` / `menus`
-Required to add the "Summarize this page" option to the right-click context menu.
+Required to add the "Summarize this page" and "Summarize selection" options to the right-click context menu.
 
 ---
 
