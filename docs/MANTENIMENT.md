@@ -30,8 +30,9 @@ YouTube canvia sovint com serveix els subtítols; l'extensió n'agafa la transcr
 3. Clica **Resumir** a cadascun. Comprova que el resum surt, que la primera línia sota
    el resum diu «Basat en N paraules», que els `[m:ss]` són enllaços i que el clic salta
    al moment del vídeo.
-4. Si falla, obre la consola de la barra lateral i busca `YouTube Via … failed:` (el missatge
-   diu quina via s'ha trencat). Al tab del vídeo, un `PerformanceObserver` de tipus
+4. Si falla, obre la consola de la barra lateral i busca `YouTube Via B2 … failed:` o
+   `YouTube Via C … failed:` (són `console.debug`: activa el nivell «Verbose» de la consola). Les
+   vies A, B i D no deixen missatge propi: si no en surt cap, comprova-les a mà. Al tab del vídeo, un `PerformanceObserver` de tipus
    `resource` filtrant per `timedtext` mostra què demana el reproductor
    (`performance.getEntriesByType('resource')` sovint surt buit: YouTube buida el buffer
    cada pocs segons).

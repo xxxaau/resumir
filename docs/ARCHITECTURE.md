@@ -152,15 +152,17 @@ are not planned.
 ```
 User clicks "Resumir" (or Alt+Shift+S / context menu)
         ↓
-sidebar/content.js extracts text (scripting.executeScript in the tab)
+Wait for the cheap preload started when the sidebar opened (sidebar/sidebar.js; discarded for PDF/HN/YouTube)
         ↓
-Check cache (sidebar/cache.js) — if found, return
+Check cache (sidebar/cache.js, key URL + type, same format/length) — if found, show it (no extraction, no API call)
+        ↓
+sidebar/content.js extracts text if the preload can't be used (scripting.executeScript in the tab; PDF/HN/YouTube paths, incl. the PDF HEAD probe)
         ↓
 Fetch from Gemini API (sidebar/api.js)
         ↓
 Format & display result (sidebar/ui.js, sidebar/summary.js)
         ↓
-Save to cache/history (sidebar/cache.js, storage.local)
+Save to cache/history (sidebar/cache.js, storage.local; index serialized with navigator.locks)
         ↓
 Record usage stats (sidebar/cache.js → usageHistory)
 ```

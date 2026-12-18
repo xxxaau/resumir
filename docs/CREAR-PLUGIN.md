@@ -199,12 +199,13 @@ Afegir el `<script>` tag a `sidebar/sidebar.html` **abans** de `sidebar.js`:
 també el fitxer, en el mateix ordre, a la llista de `scripts/build-sidebar-bundle.mjs`
 (el build de producció concatena els scripts en un bundle).
 
-Si el plugin exposa funcions globals, afegir-les a `eslint.config.mjs` dins `globals`:
+Si el plugin exposa funcions globals, afegir-les a `eslint.config.mjs` dins l'objecte `extensionGlobals` (o `settingsGlobals` si només les fa servir la pàgina d'opcions):
 
 ```javascript
-globals: {
+const extensionGlobals = {
+    // …
     renderElMeuPlugin: "readonly",
-}
+};
 ```
 
 ### 6. Event listener a `sidebar/sidebar.js`
@@ -348,9 +349,12 @@ Si el plugin necessita un renderitzador propi (com el mapa conceptual amb
 
 Si el plugin necessita llibreries externes:
 
-1. Col·locar els fitxers `.js` a `vendor/` (com pdf.js) i registrar-los a `VENDORS.md`
-   i a `scripts/verify-vendor.mjs`
-2. Afegir-los a `sidebar/sidebar.html` com a `<script>` tags
+1. Col·locar els fitxers a `vendor/` i registrar-los a `VENDORS.md` i a `scripts/verify-vendor.mjs`
+2. Si és un script clàssic, afegir-lo a `sidebar/sidebar.html` com a `<script>` (i a
+   `scripts/build-sidebar-bundle.mjs`). Si és un mòdul ES (com pdf.js 6, `vendor/pdf.min.mjs`),
+   carregar-lo sota demanda amb `import()` amb un **especificador literal relatiu**
+   (`import("../vendor/x.mjs")`): AMO avisa dels `import()` amb argument variable (vegeu
+   `sidebar/pdf-extract.js`)
 3. Si cal injectar-los a la pàgina web, afegir a `manifest.base.json` (els
    `manifest*.json` es generen amb `npm run manifests:gen`; no s'editen a mà):
 

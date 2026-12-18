@@ -111,8 +111,9 @@ Valors per defecte de les opcions de `createMindMap()` a
 
 | Acció                  | Sidebar | Pantalla completa |
 |------------------------|---------|-------------------|
-| Pan (arrossegar)       | ✅      | ✅                |
-| Zoom (roda del ratolí) | ✅      | ✅                |
+| Pan (arrossegar amb ratolí, punter o tàctil, o roda sola) | ✅ | ✅ |
+| Zoom (Ctrl/⌘ + roda, pinça del trackpad, botons +/−) | ✅ | ✅ |
+| Vista de llista (arbre accessible equivalent) | ✅ | — |
 | Plegar/desplegar branca| ✅      | ✅                |
 | Desplegar / plegar tot | ✅      | ✅                |
 | Ajustar a la vista     | ✅      | ✅                |

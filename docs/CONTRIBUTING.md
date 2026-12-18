@@ -4,7 +4,7 @@ Gràcies per l'interès en contribuir a **Resumir**! Aquesta guia explica com ar
 
 ## Requesits de desenvolupament
 
-- **Node.js** 22.13+ (els tests fan servir pdf.js 6, que el demana)
+- **Node.js**: la versió mínima d'`engines.node` a `package.json` (els tests fan servir pdf.js 6, que la demana)
 - **npm** 9+
 - **Firefox** 142+ o **Chromium** 142+ (testing manual)
 - Una clau de **Google Gemini API** (gratuïta a [aistudio.google.com](https://aistudio.google.com/app/apikey))

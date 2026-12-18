@@ -2,18 +2,19 @@
 
 ## El Problema
 
-Quan instal·les per accident la versió de **producció** (PROD) en local sobrescrivint la versió de **desenvolupament** (DEV), l'extensió perd:
-- Historial de résums
-- Estadística d'ús
-- Configuració personalitzada
+Si la versió de **producció** (PROD) i la de **desenvolupament** (DEV) compartissin el mateix ID al
+navegador, en instal·lar-ne una sobre l'altra es perdria:
+- l'historial de resums
+- les estadístiques d'ús
+- la configuració personalitzada
 
-Esto passa perquè les dues versions en local comparteixen el mateixa namespace de storage al navegador.
+perquè compartirien el mateix espai de storage.
 
 ## La Solució
 
 S'ha implementat un sistema que **aïlla el storage per navigator i mode**:
 
-### Firefox ✓ (Ja Function)
+### Firefox
 - **DEV**: `extension_id = sergi.dev@xaudiera.xyz`  
 - **PROD**: `extension_id = sergi@xaudiera.xyz`
 
@@ -32,32 +33,20 @@ Cada carpeta té el seu storage; si tornes a carregar des d'una carpeta diferent
 
 No cal «canviar de mode»: `npm run dev` genera les carpetes DEV (`build_firefox_dev/`,
 `build_chromium_dev/`) i el PROD és el ZIP de release. Cada carpeta/ID té el seu storage.
-Abans de desinstal·lar o recarregar des d'una altra carpeta, fes backup:
+Abans de desinstal·lar o de carregar des d'una altra carpeta, exporta la configuració des de
+**Configuració → Dades i privadesa → «Exportar la configuració»** (prompts, plantilles, plugins i
+ordre; la clau d'API només si ho demanes). L'historial de resums i les estadístiques **no**
+s'exporten: es perden si s'esborra el storage d'aquella instal·lació.
 
-```bash
-node scripts/backup-extension-data.mjs firefox dev   # Si estàs en DEV
-```
+Per actualitzar una instal·lació de Chromium sense perdre res, buida la mateixa carpeta, descomprimeix-hi
+el ZIP nou i prem «Torna a carregar» a `chrome://extensions` (no la treguis ni la carreguis d'una altra carpeta).
 
-### 2️⃣ Fer Backup Manual
+### 2️⃣ `scripts/backup-extension-data.mjs` (llegat)
 
-```powershell
-# Menu interactivo
-node scripts/backup-extension-data.mjs
-
-# O directamente
-node scripts/backup-extension-data.mjs firefox dev
-node scripts/backup-extension-data.mjs chromium prod
-```
-
-### 3️⃣ Restaurar Dades
-
-```powershell
-# Veure backups disponibles
-node scripts/backup-extension-data.mjs list
-
-# Restaurar específic
-node scripts/backup-extension-data.mjs restore firefox-dev-2026-04-01T15-30-45 firefox
-```
+Només copia el `manifest.json` versionat a `.backups/` (i `restore` el torna a escriure a l'arrel); no
+llegeix el storage del navegador. És de quan el mode DEV reescrivia els fitxers versionats i ja no protegeix
+cap dada. `npm run release` encara el crida (`scripts/release.mjs`). No facis servir `restore`: sobreescriu
+un manifest generat (si cal, `npm run manifests:gen`). Vegeu `docs/BACKLOG.md` per decidir si s'esborra.
 
 ## Estructura de Storage
 
@@ -73,12 +62,11 @@ node scripts/backup-extension-data.mjs restore firefox-dev-2026-04-01T15-30-45 f
 
 ✅ **DO:**
 1. Usa Firefox/Chromium **separats** per DEV i PROD (ex: Firefox per DEV, Chrome per PROD)
-2. Fes backup **ANTES** de canviar mode
+2. Exporta la configuració abans de desinstal·lar o de canviar de carpeta
 3. Posa't etiquetes als navegadors perquè no et confonguis
 
 ❌ **DON'T:**
-1. No instal·lis DEV i PROD al mateixa navegador (ara ja estan isolats, però és confús)
-2. No borris la carpeta `.backups` sense revisar els backups
+1. No instal·lis DEV i PROD al mateix navegador (estan aïllats, però és confús)
 
 ## Resum Tècnic
 
@@ -86,7 +74,7 @@ node scripts/backup-extension-data.mjs restore firefox-dev-2026-04-01T15-30-45 f
 - **scripts/dev-firefox.mjs** (`npm run dev:firefox`) - Genera `build_firefox_dev/` amb l'ID dev `sergi.dev@xaudiera.xyz` i el nom «(DEV)»; no toca els fitxers versionats
 - **manifest.chromium.patch.json** / **manifest.chromium.prod.patch.json** - Sense `key`; l'aïllament ve de la carpeta carregada
 - **npm run prod** (`scripts/set-mode.mjs`) - Retorna els fitxers versionats a PROD si cal
-- **scripts/backup-extension-data.mjs** - Tool de backup/restore
+- **scripts/backup-extension-data.mjs** - Còpia del `manifest.json` versionat (llegat; no copia dades d'usuari)
 
 ---
 

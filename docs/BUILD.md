@@ -4,7 +4,7 @@ This document describes how to build **Resumir** from source. Required by AMO (a
 
 ## Requirements
 
-- **Node.js** 22.13 or higher (pdf.js 6 needs it for the tests)
+- **Node.js**: the minimum in `package.json` → `engines.node` (pdf.js 6 needs it for the tests)
 - **npm** 9 or higher
 
 > Since **v2.3.0**, the build and release pipeline use **pure Node.js**
@@ -57,7 +57,7 @@ bundle is minified.
 
 ## Vendored files
 
-These files are vendored (pre-built) in the repository (details and upstream hashes: `VENDORS.md`):
+These files are vendored (pre-built) in the repository (details, and the pdf.js upstream hashes: `VENDORS.md`):
 
 | File | Source | Purpose |
 |------|--------|---------|
@@ -112,7 +112,7 @@ npm run dev
 npm run build
 npm run prerelease
 
-# Full release: backup → set PROD → build → restore mode
+# Full release: copy manifests to .backups/ → set PROD → build → restore mode
 npm run release
 
 # Or release a single target

@@ -4,8 +4,9 @@ Aquest fitxer conté el text que s'ha d'incloure a cada GitHub Release.
 Copia i enganxa al cos de la release, actualitzant la versió i els canvis.
 
 > Nota: `.github/workflows/release.yml` ja crea la release amb la secció
-> «Instal·lació» i les notes generades per GitHub; aquesta plantilla serveix per
-> completar «Novetats de la versió» a mà (a partir de `docs/CHANGELOG.md`).
+> «Instal·lació» i les «Novetats de la versió» generades de `docs/CHANGELOG.md`
+> (`scripts/release-notes.mjs`). Aquesta plantilla només cal si s'ha de retocar
+> el cos de la release a mà.
 
 ---
 
