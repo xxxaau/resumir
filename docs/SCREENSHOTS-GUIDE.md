@@ -22,13 +22,6 @@ Guia pràctica per a crear screenshots de qualitat professional per a Firefox Ad
 | **Nombre** | 5 screenshots (set vigent a MARKETS-COPY §6) |
 | **Aspect ratio** | 16:10 (1280÷800 = 1.6) |
 
---------|--------------|
-| **Resolució** | 1280×800 pixels (OBLIGATORI) |
-| **Format** | PNG, JPG |
-| **Mida màxima** | 5 MB per fitxer |
-| **Nombre** | 1-5 screenshots |
-| **Aspect ratio** | 16:10 (1280÷800 = 1.6) |
-
 ---
 
 ## 📸 ESTRUCTURA DE SCREENSHOTS

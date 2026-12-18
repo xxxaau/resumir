@@ -27,9 +27,8 @@ Origen: revisió independent d'Opus abans de la 2.7.3 (cap bloquejava la release
 
 ## Pendents de l'auditoria del 2026-12-17
 
-Origen: auditoria sencera (seguretat, docs, build/CI). Ja fet: dependències, Dependabot,
-`release.yml` amb build/publish separats i aprovació obligatòria, tags `v*` immutables, escaneig de
-secrets, accions per SHA, docs de xarxa, 5 fixes de codi i pdf.js 6.5 (vegeu CHANGELOG). Queda:
+Origen: auditoria sencera (seguretat, docs, build/CI); el que ja s'ha fet és al CHANGELOG i a
+l'historial de git. Queda:
 
 - **Storage ple** — **Mitjana.** Sense `unlimitedStorage`, Chromium limita `storage.local` a ~10 MB;
   500 resums (mapes, Anki…) s'hi poden acostar. Opcions: pressupost en bytes amb `getBytesInUse` o el
@@ -137,7 +136,7 @@ fricció de l'API key de Google, que motiva també la guia d'API key de l'usuari
 - `shared/models.js` — model de dades de models per proveïdor (pricing, context,
   límits) i selecció de proveïdor + model.
 - `options/settings-models.js` + `settings.html` — selector de proveïdor i gestió
-  de múltiples API keys (`storage.sync`).
+  de múltiples API keys (a `storage.local`, mai a `storage.sync`: vegeu PRIVACY_POLICY.md).
 - `sidebar/summary.js` — fallback conscient del proveïdor.
 - Tests — mockejar les respostes streaming de cada format.
 
@@ -165,7 +164,8 @@ Pendent, per prioritat:
 - **Prova de fum de Firefox real** (`scripts/smoke-firefox.mjs`): converteix en script el mètode de BiDi de `LEARNINGS.md` (sidebar, cites, YouTube/HN amb Gemini simulat).
 - **Nota de `MARKETS-COPY.md` §5 generada** de la secció `## [X.Y.Z]` del CHANGELOG (la GitHub Release i `npm run release:notes` ja ho fan).
 - **Pujada a AMO automatitzada** (`web-ext sign --channel=listed` amb secrets JWT): AMO exigeix el codi font a cada pujada (`npm run release:source`); verificar si l'API permet adjuntar-lo i les notes per al revisor.
-- **Seguretat de la cadena:** `npm audit` també de devDeps (esbuild genera el codi publicat); provar a CI també la versió mínima de Node (`engines` diu >=22.13, per pdf.js 6).
+- **Seguretat de la cadena:** `npm audit` també de devDeps (esbuild genera el codi publicat); provar a CI també la versió mínima de Node (la d'`engines.node`, que demana pdf.js 6). glob i minimatch (devDeps via `c8` → `test-exclude`) tenen avisos sense arreglar: decidit el 2026-12-18 esperar una versió nova de `c8`/`test-exclude` en lloc de forçar `overrides`.
+- **`scripts/backup-extension-data.mjs` és llegat:** només copia el `manifest.json` versionat a `.backups/` (no cap dada del navegador). Decidir si s'esborra; si es fa, cal treure'l també de `scripts/release.mjs` (i el seu `--no-backup`), `BUILD.md`, `DEV-CONTEXT.md` i `STORAGE_ISOLATION.md`.
 - **Build determinista comprovat:** construir dues vegades a CI i comparar SHA-256 (BUILD.md diu «byte-identical»).
 - **Captures de botiga automàtiques** a partir del smoke e2e (les 5 de `MARKETS-COPY.md` §6, 1280×800).
 

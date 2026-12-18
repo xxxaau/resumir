@@ -33,7 +33,7 @@ Guia executiva de tots els artefactes, documentació i passos preparats per a su
 |--------|----------|--------|
 | **[MARKETS-COPY.md](MARKETS-COPY.md)** | 📝 **TEXTOS PER ALS MARKETS** (CA) + set de captures | ✅ Complet |
 | **[SCREENSHOTS-GUIDE.md](SCREENSHOTS-GUIDE.md)** | 📸 **GUIA SCREENSHOTS** (1280×800) | ✅ Complet |
-| **[RELEASE-PROCESS.md](RELEASE-PROCESS.md)** | 🚀 **RELEASE WORKFLOW** (6 fases) | ✅ Complet |
+| **[RELEASE-PROCESS.md](RELEASE-PROCESS.md)** | 🚀 **RELEASE WORKFLOW** | ✅ Complet |
 
 ### 🔧 Configuració Producció
 
@@ -54,8 +54,8 @@ Guia executiva de tots els artefactes, documentació i passos preparats per a su
 ```bash
 # 1. Run all checks
 npm run check              # lint + test
-npm run prerelease         # checks automàtics (scripts/pre-release-check.mjs)
 npm audit --omit=dev       # 0 vulnerabilities
+# (npm run prerelease va després del build: necessita els ZIPs de la versió)
 ```
 
 Expected:
@@ -72,6 +72,7 @@ npm run prod               # Assegura els fitxers versionats en PROD
 
 # 3. Build both targets
 npm run build              # Firefox + Chromium ZIPs
+npm run prerelease         # checks automàtics (scripts/pre-release-check.mjs)
 
 # 4. Verify ZIPs
 ls -lh build/resumir-contingut-v*.zip
@@ -104,7 +105,7 @@ Verificar que tens:
 Verificar que tens:
 
 ```
-✅ RELEASE-PROCESS.md      (6 fases workflow)
+✅ RELEASE-PROCESS.md      (workflow de release)
 ✅ BUILD.md (source code requirement per AMO)
 ✅ SECURITY.md (vulnerabilities policy)
 ```
@@ -119,14 +120,15 @@ Verificar que tens:
 
 1. **Accedir a AMO Developer:** https://addons.mozilla.org/developers/
 2. **Upload ZIP:** `build/resumir-contingut-vX.Y.Z-firefox.zip`
-3. **Omplir Metadades:**
+3. **Codi font (obligatori a cada pujada):** adjunta `build/resumir-source-vX.Y.Z.zip` (adjunt a la GitHub Release; en local: `npm run release:source`). Instruccions de build: [BUILD.md](BUILD.md).
+4. **Omplir Metadades:**
    - **Title:** el `name` del manifest (vegeu MARKETS-COPY.md §1)
    - **Short / full desc:** MARKETS-COPY.md §2 i §3
    - **Permisos:** MARKETS-COPY.md §4
    - **Release notes:** MARKETS-COPY.md §5
    - **Screenshots:** set de MARKETS-COPY.md §6 (1280×800 PNG/JPG)
-4. **Submit for Review**
-5. **Status:** "Pending Review" (~30 min automated + manual if needed)
+5. **Submit for Review**
+6. **Status:** "Pending Review" (~30 min automated + manual if needed)
 
 **Key Docs:**
 - MARKETS-COPY.md (textos)
@@ -183,9 +185,9 @@ PRE-SUBMISSION CHECKLIST:
 
 CODE & BUILD:
 [ ] npm run check → 0 errors
-[ ] npm run prerelease → tots els checks ✅
 [ ] npm audit --omit=dev → 0 vulnerabilities
 [ ] npm run build → 2 ZIPs generated
+[ ] npm run prerelease → tots els checks ✅
 [ ] ZIPs < 4 MB each
 
 METADATES:
@@ -219,6 +221,7 @@ DOCUMENTATION:
 FIREFOX (AMO):
 [ ] Account actiu i verificat
 [ ] ZIP uploaded
+[ ] ZIP del codi font adjuntat (npm run release:source)
 [ ] Metadates omplides
 [ ] Textos copiats de MARKETS-COPY.md
 [ ] Screenshots uploaded
@@ -227,8 +230,7 @@ FIREFOX (AMO):
 
 POST-SUBMISSION:
 [ ] Monitor AMO email for approval (30 min - 2h)
-[ ] Update GitHub when approved
-[ ] Create GitHub release with notes
+[ ] Verificar que release.yml ha creat la GitHub Release (després d'aprovar el deployment `release`)
 ```
 
 ---
@@ -273,7 +275,7 @@ POST-SUBMISSION:
 |------|-------|------|
 | **Textos** | MARKETS-COPY.md | Submissió |
 | **Screenshots** | SCREENSHOTS-GUIDE.md | Submissió |
-| **Release** | RELEASE-PROCESS.md | Post-approval |
+| **Release** | RELEASE-PROCESS.md | Abans de pujar a AMO (tag → release.yml) |
 | **Build** | BUILD.md | Development |
 | **Security** | SECURITY.md | Reference |
 | **Privacy** | PRIVACY_POLICY.md | Linked in markets |

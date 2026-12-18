@@ -1,6 +1,6 @@
 # Política de Privadesa - Resumir
 
-**Última actualització:** 17 de desembre de 2026
+**Última actualització:** 18 de desembre de 2026
 
 La teva privadesa és important per a nosaltres. Aquesta política explica com l'extensió **Resumir** gestiona les teves dades.
 
@@ -15,6 +15,7 @@ Les següents dades s'emmagatzemen al teu navegador. La clau d'API, la memòria 
 - **API Key de Google Gemini**: Necessària per connectar amb el servei d'IA. Aquesta clau es guarda localment i s'envia només en headers HTTP a la crida de l'API.
 - **Memòria cau de Resums**: Títol, URL, text del resum, model i data de generació.
 - **Historial d'ús**: Model, tipus de resum, tokens consumits i durada de cada petició. Des de la versió 2.7.3 no s'hi desa el títol ni la URL, i en actualitzar a la 2.7.4 o posterior s'eliminen de les entrades anteriors (pestanya «Ús» de la configuració).
+- **PDF local (fins a 7 MB)**: en obrir un PDF de l'ordinador, una còpia temporal a `storage.session` perquè el visor el pugui mostrar; només a memòria, s'esborra en obrir-ne un altre, en tancar el visor o en tancar el navegador.
 - **Preferències** (`storage.sync`): Configuració de model, tema, prompts i extensions actives. La clau d'API no hi és mai.
 
 El text de la pàgina que es processa no es desa externament per l'extensió mateixa, sinó que es transmet a Google Gemini per generar el resum quan l'usuari ho sol·licita.

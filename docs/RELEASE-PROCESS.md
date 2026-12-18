@@ -1,6 +1,6 @@
 # Release Process — Procediment de Publicació
 
-Guia pas a pas per a lançar una nova versió de **Resumir contingut** a producció.
+Guia pas a pas per a llançar una nova versió de **Resumir** a producció.
 
 ## 📋 Pre-requisits
 
@@ -190,7 +190,7 @@ git push origin vX.Y.Z   # el tag dispara release.yml (build + Release amb ZIPs)
 
 #### 5.1 Accedir a AMO
 1. Anar a [addons.mozilla.org/developers](https://addons.mozilla.org/developers/)
-2. Seleccionar "Resumir contingut"
+2. Seleccionar "Resumir"
 
 #### 5.2 Pujar nova versió
 1. Clicar **Upload New Version**
@@ -301,6 +301,7 @@ DURING RELEASE:
 [ ] npm run prerelease → tots els checks ✅
 [ ] Confirmació explícita de l'usuari per pujar el tag (CLAUDE.md)
 [ ] git push origin main && git push origin vX.Y.Z (el tag ha de coincidir amb la versió; release.yml ho comprova)
+[ ] Actions → «Review deployments» → `release` → «Approve» (el job publish espera l'aprovació; si passen 7 dies, cal tornar a córrer tots els jobs)
 
 POST-RELEASE:
 [ ] Verificar GitHub release created automatically

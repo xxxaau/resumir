@@ -64,6 +64,8 @@ A partir de la v2.3.0, l'extensió pot resumir PDFs amb capa de text mitjançant
 - `scripting` — injecció de Readability.js i de les funcions de `sidebar/extractors.js` (extreure text net, ressaltar a la pàgina la cita clicada)
 - `storage` — preferències a `storage.sync`; clau API, caché/historial i estadístiques a `storage.local`
 - `tabs` — metadades de la pestanya (URL, títol) per a cache keys
+- `menus` (Firefox) / `contextMenus` (Chromium) — entrades «Resumir aquesta pàgina» i «Resumir la selecció» del menú contextual
+- `sidePanel` (Chromium) — panell lateral natiu (a Firefox, `sidebar_action` del manifest)
 - `<all_urls>` — permís host requerit (concedit a la instal·lació), per llegir la pàgina quan l'usuari demana un resum sense un avís de permís a cada lloc, i per fetcher articles de tercers (Hacker News) i PDFs remots
 
 ## Prova de seguretat
