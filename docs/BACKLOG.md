@@ -165,7 +165,7 @@ Pendent, per prioritat:
 - **Nota de `MARKETS-COPY.md` §5 generada** de la secció `## [X.Y.Z]` del CHANGELOG (la GitHub Release i `npm run release:notes` ja ho fan).
 - **Pujada a AMO automatitzada** (`web-ext sign --channel=listed` amb secrets JWT): AMO exigeix el codi font a cada pujada (`npm run release:source`); verificar si l'API permet adjuntar-lo i les notes per al revisor.
 - **Seguretat de la cadena:** `npm audit` també de devDeps (esbuild genera el codi publicat); provar a CI també la versió mínima de Node (la d'`engines.node`, que demana pdf.js 6). glob i minimatch (devDeps via `c8` → `test-exclude`) tenen avisos sense arreglar: decidit el 2026-12-18 esperar una versió nova de `c8`/`test-exclude` en lloc de forçar `overrides`.
-- **`scripts/backup-extension-data.mjs` és llegat:** només copia el `manifest.json` versionat a `.backups/` (no cap dada del navegador). Decidir si s'esborra; si es fa, cal treure'l també de `scripts/release.mjs` (i el seu `--no-backup`), `BUILD.md`, `DEV-CONTEXT.md` i `STORAGE_ISOLATION.md`.
+- **`scripts/backup-extension-data.mjs` és llegat:** només copia el manifest versionat (`manifest.json` o `manifest.chromium.json`) a `.backups/` (no cap dada del navegador). Decidir si s'esborra; si es fa, cal treure'l també de `scripts/release.mjs` (i el seu `--no-backup`), `BUILD.md`, `DEV-CONTEXT.md` i `STORAGE_ISOLATION.md`.
 - **Build determinista comprovat:** construir dues vegades a CI i comparar SHA-256 (BUILD.md diu «byte-identical»).
 - **Captures de botiga automàtiques** a partir del smoke e2e (les 5 de `MARKETS-COPY.md` §6, 1280×800).
 

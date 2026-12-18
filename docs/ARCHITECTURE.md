@@ -156,7 +156,7 @@ Wait for the cheap preload started when the sidebar opened (sidebar/sidebar.js; 
         ↓
 Check cache (sidebar/cache.js, key URL + type, same format/length) — if found, show it (no extraction, no API call)
         ↓
-sidebar/content.js extracts text if the preload can't be used (scripting.executeScript in the tab; PDF/HN/YouTube paths, incl. the PDF HEAD probe)
+sidebar/content.js extracts text if the preload can't be used (scripting.executeScript in the tab; PDF/HN/YouTube paths, incl. the PDF HEAD probe in sidebar/pdf-extract.js)
         ↓
 Fetch from Gemini API (sidebar/api.js)
         ↓

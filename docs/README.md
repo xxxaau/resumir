@@ -62,4 +62,4 @@ L'inventari complet amb categories i fonts de veritat és a
 - **No fixis a mà valors que canvien sols** (nombre de tests, versió) — apunta
   a la comanda/fitxer que els genera. Vegeu "Valors que es desactualitzen
   sols" a [`DOCS-INDEX.md`](./DOCS-INDEX.md).
-- **Només `docs/PRIVACY_POLICY.md` es shippa** als paquets (`commonFiles` de `scripts/build.mjs`); la resta de `docs/` queda fora dels ZIPs de l'extensió
+- **Només `docs/PRIVACY_POLICY.md` s'inclou** als paquets (`commonFiles` de `scripts/build.mjs`); la resta de `docs/` queda fora dels ZIPs de l'extensió

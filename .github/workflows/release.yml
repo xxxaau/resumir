@@ -93,11 +93,11 @@ jobs:
 
           ### Chrome / Edge / Brave
           1. Baixa el fitxer `resumir-contingut-vX.Y.Z-chromium.zip` dels fitxers adjunts
-          2. Descomprimeix-lo en una carpeta
+          2. Descomprimeix-lo en una carpeta fixa (p. ex. `Resumir`): la faràs servir també per actualitzar-la
           3. Obre `chrome://extensions`, activa el «Mode de desenvolupador»
           4. Fes clic a «Carrega extensió desempaquetada» i selecciona la carpeta
 
-          **Per actualitzar-la:** buida la carpeta on la vas descomprimir, descomprimeix-hi el ZIP nou i prem «Torna a carregar» a `chrome://extensions`. No la treguis ni la carreguis des d'una carpeta nova: començaria sense configuració ni historial.
+          **Per actualitzar-la:** buida la carpeta on la vas descomprimir i descomprimeix-hi el ZIP nou (tria aquesta mateixa carpeta com a destinació, no la que proposa el sistema). Després, a `chrome://extensions`, prem el botó de tornar a carregar (↻) de Resumir. No l'eliminis ni la carreguis des d'una carpeta nova: començaria sense configuració ni historial. «Dades i privadesa → Exportar la configuració» en desa la configuració, però no l'historial.
 
           ---
 

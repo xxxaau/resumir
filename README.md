@@ -78,11 +78,11 @@ L'extensió **no es publica al Chrome Web Store** (descartat). Per instal·lar-l
 1. Ves a la secció **Releases** del GitHub:
    https://github.com/xxxaau/resumir/releases
 2. Baixa el fitxer `resumir-contingut-vX.X.X-chromium.zip` de l'última versió
-3. Descomprimeix-lo en una carpeta
+3. Descomprimeix-lo en una carpeta fixa (p. ex. `Resumir`): la faràs servir també per actualitzar-la
 4. Obre `chrome://extensions` i activa el «Mode de desenvolupador»
 5. Fes clic a «Carrega extensió desempaquetada» i selecciona la carpeta
 
-> **Per actualitzar-la:** buida la carpeta on la vas descomprimir, descomprimeix-hi el ZIP nou i prem «Torna a carregar» a `chrome://extensions`. **No** la treguis («Elimina») ni la carreguis des d'una carpeta nova: el navegador la tractaria com una extensió nova, sense configuració ni historial. «Dades i privadesa → Exportar la configuració» en salva els ajustos, però no l'historial.
+> **Per actualitzar-la:** buida la carpeta on la vas descomprimir i descomprimeix-hi el ZIP nou (tria aquesta mateixa carpeta com a destinació, no la carpeta nova que proposa el sistema). Després, a `chrome://extensions`, prem el botó de tornar a carregar (↻) de Resumir. No la suprimeixis ni la carreguis des d'una carpeta nova: el navegador la tractaria com una extensió nova, sense configuració ni historial. «Dades i privadesa → Exportar la configuració» en desa la configuració (prompts, plantilles, plugins), però no l'historial.
 
 ## Configuració
 

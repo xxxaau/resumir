@@ -2,7 +2,7 @@
 
 Gràcies per l'interès en contribuir a **Resumir**! Aquesta guia explica com arribar a una conclusió.
 
-## Requesits de desenvolupament
+## Requisits de desenvolupament
 
 - **Node.js**: la versió mínima d'`engines.node` a `package.json` (els tests fan servir pdf.js 6, que la demana)
 - **npm** 9+

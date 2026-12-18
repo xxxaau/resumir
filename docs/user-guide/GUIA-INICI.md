@@ -12,8 +12,11 @@ clica **«Afegeix a Firefox»**.
 
 **Chrome, Edge o Brave:** baixa el fitxer `…-chromium.zip` de
 l'[última versió](https://github.com/xxxaau/resumir/releases/latest) i
-descomprimeix-lo. Obre `chrome://extensions`, activa el **«Mode de
+descomprimeix-lo en una carpeta fixa. Obre `chrome://extensions`, activa el **«Mode de
 desenvolupador»**, clica **«Carrega extensió desempaquetada»** i tria la carpeta.
+Per actualitzar-la, buida aquella mateixa carpeta, descomprimeix-hi el ZIP nou i prem el botó
+de tornar a carregar (↻): si la carregues des d'una altra carpeta, començarà sense configuració
+ni historial.
 
 ---
 

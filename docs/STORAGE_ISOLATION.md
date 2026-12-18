@@ -12,7 +12,7 @@ perquè compartirien el mateix espai de storage.
 
 ## La Solució
 
-S'ha implementat un sistema que **aïlla el storage per navigator i mode**:
+S'ha implementat un sistema que **aïlla el storage per navegador i mode**:
 
 ### Firefox
 - **DEV**: `extension_id = sergi.dev@xaudiera.xyz`  
@@ -39,11 +39,11 @@ ordre; la clau d'API només si ho demanes). L'historial de resums i les estadís
 s'exporten: es perden si s'esborra el storage d'aquella instal·lació.
 
 Per actualitzar una instal·lació de Chromium sense perdre res, buida la mateixa carpeta, descomprimeix-hi
-el ZIP nou i prem «Torna a carregar» a `chrome://extensions` (no la treguis ni la carreguis d'una altra carpeta).
+el ZIP nou (la mateixa carpeta com a destinació) i prem el botó de tornar a carregar (↻) a `chrome://extensions`; no la suprimeixis ni la carreguis d'una altra carpeta.
 
 ### 2️⃣ `scripts/backup-extension-data.mjs` (llegat)
 
-Només copia el `manifest.json` versionat a `.backups/` (i `restore` el torna a escriure a l'arrel); no
+Només copia el manifest versionat (`manifest.json` o `manifest.chromium.json`) a `.backups/` (i `restore` el torna a escriure a l'arrel); no
 llegeix el storage del navegador. És de quan el mode DEV reescrivia els fitxers versionats i ja no protegeix
 cap dada. `npm run release` encara el crida (`scripts/release.mjs`). No facis servir `restore`: sobreescriu
 un manifest generat (si cal, `npm run manifests:gen`). Vegeu `docs/BACKLOG.md` per decidir si s'esborra.
