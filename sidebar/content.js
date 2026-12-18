@@ -344,7 +344,7 @@ async function getPageContent(options = {}) {
         } catch (e) {
             console.error("[PDF] Error final:", e?.code, e?.message, e);
             const friendly = pdfErrorMessage(e, "Error inesperat extraient PDF");
-            throw new Error(friendly);
+            throw new Error(friendly, { cause: e });
         }
         } // end if (isPdf)
     }

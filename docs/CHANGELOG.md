@@ -37,8 +37,8 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
 - **(dev)** Hacker News: l'enllaç de l'article llegit de la pàgina només s'obre si és http(s).
 - **(dev)** Publicació més segura: `release.yml` construeix sense permís d'escriptura i publica en
   un job a part; accions de GitHub fixades per SHA, Dependabot i dependències de dev actualitzades.
-- **(dev)** Eines de build al dia: esbuild 0.28.2 (fixat a la versió exacta). Els ZIPs que es publiquen
-  surten idèntics byte a byte als d'abans.
+- **(dev)** Eines de desenvolupament al dia: esbuild 0.28.2 (fixat a la versió exacta; els ZIPs que es
+  publiquen surten idèntics byte a byte) i ESLint 10.
 - **(dev)** El control de seguretat de `?key=` només accepta la crida concreta de YouTube, no qualsevol
   `fetch` que la tingui a prop.
 

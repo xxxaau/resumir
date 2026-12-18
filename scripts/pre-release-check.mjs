@@ -266,7 +266,7 @@ check("Tests: npm test (0 failures)", () => {
         const output = (err.stdout?.toString() || "") + (err.stderr?.toString() || "");
         // Extreu el resum de failures si existeix
         const summary = output.match(/# (fail .+)/im)?.[1] || "hi ha tests fallits";
-        throw new Error(summary);
+        throw new Error(summary, { cause: err });
     }
 });
 
@@ -309,7 +309,7 @@ check("npm audit: sense vulnerabilitats de producció", () => {
     } catch (err) {
         const output = err.stdout?.toString() || err.stderr?.toString() || "";
         const summary = output.split("\n").find(l => l.includes("vulnerabilit")) || output.slice(0, 200);
-        throw new Error(summary || "npm audit ha detectat vulnerabilitats");
+        throw new Error(summary || "npm audit ha detectat vulnerabilitats", { cause: err });
     }
 });
 
@@ -321,7 +321,7 @@ check("Models: validació de CURATED_MODELS (estructura, pricing, deprecació)",
     } catch (err) {
         const output = err.stdout?.toString() || err.stderr?.toString() || "";
         const lines = output.split("\n").filter(l => l.includes("❌") || l.includes("⚠️"));
-        throw new Error(lines.length > 0 ? lines.join(" | ") : "Models validation failed");
+        throw new Error(lines.length > 0 ? lines.join(" | ") : "Models validation failed", { cause: err });
     }
 });
 

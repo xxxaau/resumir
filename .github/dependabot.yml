@@ -10,6 +10,12 @@ updates:
     groups:
       dev-minor-patch:
         update-types: ["minor", "patch"]
+      # eslint i @eslint/* han de pujar de versió major junts (la PR #18 només pujava
+      # @eslint/js i petava per ERESOLVE). Va després de dev-minor-patch: un paquet entra
+      # al primer grup que encaixa, així que aquí només hi arriben els salts major.
+      eslint:
+        patterns: ["eslint", "@eslint/*"]
+        update-types: ["major"]
     ignore:
       # package.json `allowScripts` fixa esbuild a la versió exacta: qualsevol
       # salt s'ha de fer a mà (actualitzant també allowScripts i comprovant que

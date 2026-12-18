@@ -126,7 +126,7 @@ function prepareProdBuild() {
     fs.mkdirSync(PROD_DIR);
     // A Windows, el `tar` del PATH pot ser el GNU de Git Bash (no llegeix ZIP): bsdtar explícit.
     const tar = process.platform === "win32" ? path.join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe") : "tar";
-    try { execFileSync(tar, ["-xf", ZIP, "-C", PROD_DIR]); } catch (e) { throw new Error(`No s'ha pogut descomprimir el ZIP amb ${tar}: ${e.message}`); }
+    try { execFileSync(tar, ["-xf", ZIP, "-C", PROD_DIR]); } catch (e) { throw new Error(`No s'ha pogut descomprimir el ZIP amb ${tar}: ${e.message}`, { cause: e }); }
 }
 const gitDescribe = (() => { try { return execSync("git describe --always --dirty", { cwd: ROOT }).toString().trim(); } catch { return "?"; } })();
 
