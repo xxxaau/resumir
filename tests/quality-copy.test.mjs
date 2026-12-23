@@ -63,7 +63,7 @@ const CEILINGS = [
     ["Replega tot",         0, "infinitiu: «Plegar-ho tot»"],
     ['"Allunyar"',          0, "un sol parell de verbs de zoom: «Reduir» / «Ampliar»"],
     ['"Apropar"',           0, "un sol parell de verbs de zoom: «Reduir» / «Ampliar»"],
-    ["4 Arxiu",             0, "ruta personal de l'autor: usa DEFAULT_OBSIDIAN_PATH"],
+    ["4 Arxiu",             1, "ruta per defecte de la nota setmanal: shared/defaults.js"],
     ["3 Recursos",          0, "ruta personal de l'autor: usa DEFAULT_ANKI_PATH"],
 ];
 

@@ -665,7 +665,7 @@ test("el botó de configuració de la barra continua obrint-la tal qual (sense d
     } finally { h.close(); }
 });
 
-test("Obsidian - sense ruta desada s'usa la neutra per defecte (no la personal de l'autor)", async () => {
+test("Obsidian - sense ruta desada genera un fitxer per setmana", async () => {
     const h = await loadSidebar({
         sync: { enableObsidian: true, obsidianVault: "MeuVault" },
         local: { apiKey: "AIza_test" },
@@ -678,8 +678,9 @@ test("Obsidian - sense ruta desada s'usa la neutra per defecte (no la personal d
         h.document.getElementById("obsidianBtn").click();
         await h.flush(10);
         const url = h.calls.tabsCreate.at(-1).url;
-        assert.match(url, /^obsidian:\/\/new\?vault=MeuVault&file=Resumir%2F\d{4}-\d{2}-\d{2}/);
-        assert.doesNotMatch(decodeURIComponent(url), /4 Arxiu/);
+        assert.match(url, /^obsidian:\/\/new/);
+        const decoded = decodeURIComponent(url);
+        assert.match(decoded, /file=4 Arxiu\/Notes\/\d{4}\/\d{4}-W\d{2}/);
     } finally { h.close(); }
 });
 

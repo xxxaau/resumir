@@ -43,6 +43,8 @@ i el projecte segueix el [Versionatge Semàntic](https://semver.org/spec/v2.0.0.
   publiquen surten idèntics byte a byte) i ESLint 10.
 - **(dev)** El control de seguretat de `?key=` només accepta la crida concreta de YouTube, no qualsevol
   `fetch` que la tingui a prop.
+- **Obsidian:** la ruta per defecte torna a generar un fitxer per setmana (`[4 Arxiu/Notes/]YYYY/gggg-[W]ww`)
+  en lloc d'un per dia. Els usuaris amb ruta desada no noten cap canvi. (minor)
 
 ## [2.7.3] - 2026-11-23
 

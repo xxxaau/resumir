@@ -400,16 +400,15 @@ test("enllaç profund - parseSettingsHash només accepta ids segurs", async () =
 });
 
 // ---------------------------------------------------------------------------
-// Rutes de nota (2.4): els valors per defecte eren l'estructura de carpetes
-// personal de l'autor i els tokens (gggg, ww…) no es podien descobrir.
+// Rutes de nota (2.4): els valors per defecte empren tokens de data (gggg, ww…)
+// i no s'hereten d'una configuració desada.
 // ---------------------------------------------------------------------------
-test("rutes - els valors per defecte són neutres (no la carpeta personal de l'autor)", async () => {
+test("rutes - els valors per defecte generen un fitxer per setmana", async () => {
     const h = await loadSettings({});
     try {
-        assert.equal(h.document.getElementById("obsidianPath").value, "Resumir/YYYY-MM-DD");
+        assert.equal(h.document.getElementById("obsidianPath").value, "[4 Arxiu/Notes/]YYYY/gggg-[W]ww");
         assert.equal(h.document.getElementById("ankiPath").value, "Resumir/Anki.md");
-        assert.doesNotMatch(h.document.getElementById("tab-obsidian").textContent + h.document.getElementById("tab-anki").textContent,
-            /4 Arxiu|3 Recursos/);
+        assert.doesNotMatch(h.document.getElementById("tab-anki").textContent, /3 Recursos/);
     } finally { h.close(); }
 });
 
@@ -417,7 +416,7 @@ test("rutes - la vista prèvia mostra la ruta resolta amb la data d'avui i s'act
     const h = await loadSettings({});
     try {
         const preview = h.document.getElementById("obsidianPathPreview");
-        assert.match(preview.textContent, /^Exemple: Resumir\/\d{4}-\d{2}-\d{2}\.md$/);
+        assert.match(preview.textContent, /^Exemple: 4 Arxiu\/Notes\/\d{4}\/\d{4}-W\d{2}\.md$/);
 
         const input = h.document.getElementById("obsidianPath");
         input.value = "[Notes/]YYYY/ww";
@@ -430,10 +429,10 @@ test("rutes - la vista prèvia mostra la ruta resolta amb la data d'avui i s'act
     } finally { h.close(); }
 });
 
-test("rutes - una ruta desada per l'usuari es respecta (no es trepitja amb el valor per defecte nou)", async () => {
-    const h = await loadSettings({ sync: { obsidianPath: "[4 Arxiu/Notes/]YYYY/gggg-[W]ww", ankiPath: "3 Recursos/Anki.md" } });
+test("rutes - una ruta desada per l'usuari es respecta (no es trepitja amb el valor per defecte)", async () => {
+    const h = await loadSettings({ sync: { obsidianPath: "Diari/YYYY-MM-DD", ankiPath: "3 Recursos/Anki.md" } });
     try {
-        assert.equal(h.document.getElementById("obsidianPath").value, "[4 Arxiu/Notes/]YYYY/gggg-[W]ww");
+        assert.equal(h.document.getElementById("obsidianPath").value, "Diari/YYYY-MM-DD");
         assert.equal(h.document.getElementById("ankiPath").value, "3 Recursos/Anki.md");
     } finally { h.close(); }
 });
