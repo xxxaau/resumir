@@ -60,7 +60,7 @@
     "esbuild": "0.28.2",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
-    "jsdom": "^29.0.1"
+    "jsdom": "^31.3.0"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
